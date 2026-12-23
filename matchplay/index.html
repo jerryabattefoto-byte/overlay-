@@ -91,6 +91,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="marco"><div id="luz"></div></div>
 </div></div>
 <template id="sil"><svg viewBox="0 0 430 392" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="gID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset="1" stop-color="#565b61"/></linearGradient></defs><g fill="url(#gID)"><path d="M30 400c4-86 48-116 128-130h114c80 14 124 44 128 130z"/><path d="M176 226h78v62l-39 34-39-34z"/><path d="M151 128h128v52c0 46-30 78-64 78s-64-32-64-78z"/></g><path d="M176 272l39 46 39-46 16 10-38 66h-34l-38-66z" fill="#3c4045"/><path d="M146 132c-4-58 28-88 70-88s72 30 68 88z" fill="#3c4045"/><path d="M140 128c44-16 104-16 150 0 20 6 34 14 38 24-62-14-128-14-184 0-6-8-8-16-4-24z" fill="#2a2d30"/></svg></template>
+<script src="../vivo.js?v=1"></script>
 <script>
 /* Datos en estado.json: puntosA y puntosB (numeros). El cartel "2 UP" o "EMPATE" se calcula solo.
    estado: opcional, para escribirlo a mano (ej. "GANA 3&2"). Fotos en fotos/, 600x480 o proporcional, sin fondo. */
@@ -126,12 +127,13 @@ window.MP={pon:pon,entra:entra,sale:sale};
 /* si la consola oculta y vuelve a mostrar la pagina, repite la entrada */
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&dentro&&actual)entra(actual)});
 if(/manual=1/.test(q))return;
-var ultimo='',diseno=null;
+var ultimo='',diseno=null,ue=null;var VV=window.VIVO||{mezcla:function(k,e){return e},escucha:function(){}};
+function junta(){if(!ue)return;if(diseno===null)diseno=ue.diseno;else if(ue.diseno!==diseno){location.replace(location.pathname+'?d='+encodeURIComponent(ue.diseno)+(/fondo=1/.test(q)?'&fondo=1':''));return}
+ var e=VV.mezcla('matchplay',ue);delete e.t;var s=JSON.stringify(e);if(s!==ultimo){ultimo=s;pon(e)}}
 function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;
- x.onload=function(){try{if(x.status===200){var e=JSON.parse(x.responseText);
-  if(diseno===null)diseno=e.diseno;else if(e.diseno!==diseno){location.replace(location.pathname+'?d='+encodeURIComponent(e.diseno)+(/fondo=1/.test(q)?'&fondo=1':''));return}
-  if(x.responseText!==ultimo){ultimo=x.responseText;pon(e)}}}catch(z){}};
+ x.onload=function(){try{if(x.status===200){ue=JSON.parse(x.responseText);junta()}}catch(z){}};
  x.onloadend=function(){setTimeout(consulta,3000)};x.send()}
+VV.escucha('matchplay',junta);
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60px BC'),document.fonts.load('700 42px BC')]).then(consulta,consulta);else setTimeout(consulta,600);
 })();
 </script></body></html>

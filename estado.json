@@ -1,1 +1,7 @@
-{"diseno": 2, "modo": "vivo", "visible": true, "nombre": "José Massú", "cargo": "Abogado"}
+{
+ "diseno": 3,
+ "modo": "vivo",
+ "visible": true,
+ "nombre": "José Massú",
+ "cargo": "Abogado"
+}

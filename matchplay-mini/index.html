@@ -55,6 +55,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="lienzo"><div id="b"><div id="sk"><div id="som"></div>
 <div id="na" class="nar"><div class="fl"></div><span class="r"></span></div><div id="nb" class="bla"><div class="fl"></div><span class="r"></span></div>
 <div id="ce" class="osc"><div id="sa" class="n"></div><div id="sb" class="n"></div><div id="dv"></div></div><div id="es"><span class="r"></span></div></div></div></div>
+<script src="../vivo.js?v=1"></script>
 <script>
 /* Marcador pequeno permanente. NO se escriben puntos aqui: salen de ../matchplay/estado.json.
    estado.json de esta carpeta solo tiene visible y diseno. En matchplay, a.corto y b.corto cambian el apellido que se muestra.
@@ -78,10 +79,11 @@ if(!/manual=1/.test(q))(function(){
 var ultimo='',diseno=null;
 /* los puntos y nombres salen del marcador grande (../matchplay/estado.json) */
 function pide(u,f){var x=new XMLHttpRequest();x.open('GET',u+'?_='+Date.now());x.timeout=6000;var r=null;x.onload=function(){try{if(x.status===200)r=JSON.parse(x.responseText)}catch(z){}};x.onloadend=function(){f(r)};x.send()}
-function consulta(){pide('../matchplay/estado.json',function(v){pide('estado.json',function(e){
- if(v&&e){if(diseno===null)diseno=e.diseno;else if(e.diseno!==diseno){location.replace(location.pathname+'?d='+encodeURIComponent(e.diseno)+(/fondo=1/.test(q)?'&fondo=1':''));return}
-  for(var k in v)if(!hay(e[k]))e[k]=v[k];var s=JSON.stringify(e);if(s!==ultimo){ultimo=s;pon(e)}}
- setTimeout(consulta,3000)})})}
+var uv=null,ue=null,CL='mini',FU='matchplay';var VV=window.VIVO||{mezcla:function(k,e){return e},escucha:function(){}};
+function junta(){if(!uv||!ue)return;if(diseno===null)diseno=ue.diseno;else if(ue.diseno!==diseno){location.replace(location.pathname+'?d='+encodeURIComponent(ue.diseno)+(/fondo=1/.test(q)?'&fondo=1':'')+((q.match(/pos=[a-z-]+/)||[''])[0].replace(/^p/,'&p')));return}
+ var e=VV.mezcla(CL,ue),v=FU?VV.mezcla(FU,uv):uv,k;for(k in v)if(k!=='t'&&!hay(e[k]))e[k]=v[k];delete e.t;var s=JSON.stringify(e);if(s!==ultimo){ultimo=s;pon(e)}}
+function consulta(){pide('../matchplay/estado.json',function(v){pide('estado.json',function(e){if(v)uv=v;if(e)ue=e;junta();setTimeout(consulta,3000)})})}
+VV.escucha(CL,junta);if(FU)VV.escucha(FU,junta);
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60px BC'),document.fonts.load('700 42px BC')]).then(consulta,consulta);else setTimeout(consulta,600);
 })();
 var P=(q.match(/pos=((abajo|arriba)-(izquierda|centro|derecha))/)||[])[1];if(P)document.body.className+=' p-'+P;
