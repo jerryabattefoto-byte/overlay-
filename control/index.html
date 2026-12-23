@@ -17,7 +17,9 @@ h1{font-size:28px;line-height:1;margin:0}h2{font-size:22px;line-height:1;margin:
 #con{font-size:14px;font-weight:600;color:#c9ccd0;text-align:right}#con:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;margin-right:7px}#con.ok:before{background:#46c46b}#con.va:before{background:#FFA300}
 #pre{position:relative;width:100%;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#333}#pre iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0f1011;border-top:1px solid #333;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:9}
-nav button{flex:1;background:none;border:0;color:#b9bdc2;min-height:52px;font:700 19px BC,sans-serif;text-transform:uppercase;border-radius:8px}nav button[aria-current=true]{background:#FFA300;color:#141517}
+nav button{flex:1;background:none;border:0;color:#b9bdc2;min-height:52px;font:700 18px BC,sans-serif;text-transform:uppercase;border-radius:8px;padding:0 4px}
+#map{display:block;width:100%;height:min(49vh,540px);background:#232528;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;padding:8px}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seg button[aria-pressed=true]{background:#eef0f1;color:#141517}.seg button.oj[aria-pressed=true]{background:#FFA300}nav button[aria-current=true]{background:#FFA300;color:#141517}
 button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:#fff;background:#33363b;border:0;border-radius:10px;min-height:50px;padding:0 14px;cursor:pointer}
 button:active{filter:brightness(1.25)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .na{background:#FFA300;color:#141517}.bl{background:#eef0f1;color:#141517}
@@ -58,6 +60,17 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 <div class="sw"><span>Overlay del hoyo</span><button data-v="hoyo"></button></div>
 </section>
 
+<section id="s-tiro" hidden>
+<div class="t" id="tt" style="font-size:24px;margin:4px 0 8px"></div>
+<svg id="map" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Mapa del hoyo. Toca donde cayó la bola"></svg>
+<div class="seg" id="sj"><button class="oj" data-j="A"></button><button data-j="B"></button></div>
+<div class="seg" id="sc"><button data-c="-1">Curva izq.</button><button data-c="0">Recta</button><button data-c="1">Curva der.</button></div>
+<button class="na w mt" id="lan" style="min-height:64px;font-size:20px">Lanzar tiro</button>
+<div class="g2 mt"><button id="tde">Quitar último</button><button id="tbo">Borrar tiros</button></div>
+<div class="sw"><span>Mapa del tiro</span><button data-v="tiro"></button></div>
+<button class="w mt" id="mba" aria-pressed="false">Mover la bandera</button><p class="nota" id="tno"></p>
+</section>
+
 <section id="s-nombre" hidden>
 <label for="nom">Nombre</label><input id="nom" maxlength="40" autocomplete="off"><label for="car">Cargo (opcional)</label><input id="car" maxlength="60" autocomplete="off">
 <button class="na w mt" id="nai">Mostrar</button><div class="sw"><span>Barra del nombre</span><button data-v="nombre"></button></div>
@@ -72,14 +85,15 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 <button class="w mt" id="vac">Borrar toda la lista</button>
 </section>
 </div></main>
-<nav id="nav" hidden><button data-t="matchplay">Match</button><button data-t="hoyo">Hoyo</button><button data-t="nombre">Nombre</button><button data-t="leaderboard">Líderes</button></nav>
+<nav id="nav" hidden><button data-t="matchplay">Match</button><button data-t="hoyo">Hoyo</button><button data-t="tiro">Tiro</button><button data-t="nombre">Nombre</button><button data-t="leaderboard">Líderes</button></nav>
 <div id="av" role="alert" hidden></div>
 <script src="../vivo.js?v=3"></script>
+<script src="../mapa.js?v=1"></script>
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},RUTA={nombre:'../',matchplay:'../matchplay/',mini:'../matchplay-mini/',hoyo:'../hoyo/',leaderboard:'../leaderboard/'},
- S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},cola={},enviando={},timers={},linea={},h={n:1},avT;
+var $=function(i){return document.getElementById(i)},RUTA={nombre:'../',matchplay:'../matchplay/',mini:'../matchplay-mini/',hoyo:'../hoyo/',tiro:'../tiro/',leaderboard:'../leaderboard/'},
+ S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},LISTA=[],cola={},enviando={},timers={},linea={},h={n:1},avT;
 function lee(k,d){try{var x=localStorage.getItem('pb_'+k);return x===null?d:JSON.parse(x)}catch(e){return d}}
 function pone(k,v){try{localStorage.setItem('pb_'+k,JSON.stringify(v))}catch(e){}}
 function copia(x){return JSON.parse(JSON.stringify(x))}
@@ -100,7 +114,7 @@ function envia(k){if(enviando[k]){timers[k]=setTimeout(function(){envia(k)},200)
  VIVO.firma(k,d,llave).then(function(f){if(new Blob([f.cuerpo]).size>30000){avisa('La lista es muy larga. Quita algunos jugadores.');return}
   return VIVO.manda(k,f.cuerpo).then(function(){if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
  }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();avisa('No se pudo enviar ('+(e.message||e.name)+'). Sigo intentando.');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},2500)})}
-function llega(k){if(cola[k]||enviando[k]||!base[k])return;S[k]=VIVO.mezcla(k,base[k]);pinta()}
+function llega(k){if(cola[k]||enviando[k]||!base[k])return;S[k]=VIVO.mezcla(k,base[k]);pinta();if((k==='tiro'||k==='matchplay')&&tab==='tiro')pintaTiro()}
 
 /* pantalla */
 function campo(i,v){if(document.activeElement!==$(i))$(i).value=v===undefined||v===null?'':v}
@@ -110,8 +124,8 @@ function pinta(){if(!S.matchplay)return;var m=S.matchplay;
  campo('mos',S.leaderboard.mostrar||6);lideres();recientes()}
 function llenaMatch(){var m=S.matchplay;campo('jA',m.a.nombre);campo('jB',m.b.nombre);campo('tor',m.torneo);campo('ron',m.ronda);fotos()}
 function llenaNombre(){campo('nom',S.nombre.nombre);campo('car',S.nombre.cargo)}
-function ve(t){tab=t;todos('nav button',function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===t)});['matchplay','hoyo','nombre','leaderboard'].forEach(function(x){$('s-'+x).hidden=x!==t});
- var f=document.createElement('iframe');f.src=RUTA[t]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').appendChild(f);estado();scrollTo(0,0)}
+function ve(t){tab=t;todos('nav button',function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===t)});['matchplay','hoyo','tiro','nombre','leaderboard'].forEach(function(x){$('s-'+x).hidden=x!==t});
+ var f=document.createElement('iframe');f.src=RUTA[t]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();scrollTo(0,0)}
 todos('nav button',function(b){b.onclick=function(){ve(b.getAttribute('data-t'))}});
 todos('[data-v]',function(b){b.onclick=function(){var k=b.getAttribute('data-v');S[k].visible=!S[k].visible;manda(k)}});
 
@@ -137,6 +151,32 @@ function alAire(){var p=+$('par').value,y=+$('yds').value;if(!p||!(y>0&&y<900)){
 function mueve(d){h.n=(h.n-1+d+18)%18+1;pintaHoyo();if(dato()){var v=S.hoyo.visible;alAire();if(!v){S.hoyo.visible=false;pinta()}}}
 $('ant').onclick=function(){mueve(-1)};$('sig').onclick=function(){mueve(1)};$('sal').onchange=pintaHoyo;$('hai').onclick=alAire;
 
+/* tiro: el dedo mueve la bola (o la bandera) sobre el mapa */
+var MP={},tr={j:'A',c:0,p:null,modo:'bola'},capa=null,mapa=null;
+function hTiro(){return LISTA.indexOf(h.n)>=0?h.n:S.tiro.hoyo}
+function eTiro(){var x=hTiro();return String(x)===String(S.tiro.hoyo)?S.tiro:{hoyo:x,visible:S.tiro.visible,bandera:null,tiros:[],salida:S.tiro.salida}}
+function abreTiro(){var x=hTiro(),f=function(m){mapa=m;tr.p=null;pintaTiro()};$('tno').textContent=x===h.n?'':'El hoyo '+h.n+' todavía no tiene mapa. Se muestra el hoyo '+x+'.';
+ if(MP[x]){f(MP[x]);return}mapa=null;$('map').textContent='';json('../mapas/'+x+'.json',null).then(function(m){if(m){MP[x]=m;f(m)}else avisa('No pude cargar el mapa del hoyo '+x+'.')})}
+function apell(j){return String((S.matchplay[j]||{}).nombre||'').trim().split(/\s+/).pop()}
+function salTiro(e){return e.tiros.length?e.salida:$('sal').value}
+function pintaTiro(){if(!mapa)return;var e=eTiro(),T=e.tiros||[],s=salTiro(e),g;$('tt').textContent='Hoyo '+mapa.hoyo+' · '+(tr.modo==='bandera'?'Toca dónde va la bandera':'Toca dónde cayó la bola');
+ capa=MAPA.base($('map'),mapa,{salida:s,bandera:e.bandera});
+ T.forEach(function(t,i){MAPA.linea(capa.tiros,MAPA.curva(MAPA.desde(mapa,s,T,t.j,i),[t.x,t.y],t.c),t.j)});T.forEach(function(t){MAPA.bola(capa.arriba,[t.x,t.y],t.j)});
+ if(tr.p){g=MAPA.el(capa.arriba,'g',{opacity:.95});MAPA.el(g,'path',{d:MAPA.curva(MAPA.desde(mapa,s,T,tr.j),tr.p,tr.c),fill:'none',stroke:tr.j==='B'?'#fff':'#FFB733','stroke-width':9,'stroke-dasharray':'22 16'});MAPA.el(g,'circle',{cx:tr.p[0],cy:tr.p[1],r:74,fill:'#fff','fill-opacity':.2,stroke:'#fff','stroke-width':5});MAPA.bola(g,tr.p,tr.j)}
+ todos('[data-j]',function(b){var j=b.getAttribute('data-j');b.textContent=apell(j.toLowerCase())||('Jugador '+j);b.setAttribute('aria-pressed',j===tr.j)});todos('[data-c]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-c')===tr.c)});
+ $('lan').disabled=!tr.p;$('lan').style.opacity=tr.p?1:.45;$('tde').disabled=$('tbo').disabled=!T.length;$('mba').setAttribute('aria-pressed',tr.modo==='bandera');$('mba').className='w mt'+(tr.modo==='bandera'?' bl':'');$('mba').textContent=tr.modo==='bandera'?'Listo, bandera puesta':'Mover la bandera'}
+function toca(ev){var c=$('map').getScreenCTM(),p,v=mapa.vb;if(!c)return;p=$('map').createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;p=p.matrixTransform(c.inverse());p=[Math.round(Math.max(v[0],Math.min(v[0]+v[2],p.x))),Math.round(Math.max(v[1],Math.min(v[1]+v[3],p.y)))];
+ if(tr.modo==='bandera'){tomaTiro().bandera=p}else tr.p=p;pintaTiro()}
+function tomaTiro(){var e=eTiro();if(e!==S.tiro)S.tiro=e;return e}
+var arr=false;$('map').addEventListener('pointerdown',function(ev){if(!mapa)return;arr=true;try{$('map').setPointerCapture(ev.pointerId)}catch(z){}toca(ev);ev.preventDefault()});
+$('map').addEventListener('pointermove',function(ev){if(arr)toca(ev)});
+['pointerup','pointercancel'].forEach(function(n){$('map').addEventListener(n,function(){if(arr&&tr.modo==='bandera')manda('tiro');arr=false})});
+todos('[data-j]',function(b){b.onclick=function(){tr.j=b.getAttribute('data-j');pintaTiro()}});todos('[data-c]',function(b){b.onclick=function(){tr.c=+b.getAttribute('data-c');pintaTiro()}});
+$('mba').onclick=function(){tr.modo=tr.modo==='bandera'?'bola':'bandera';pintaTiro();scrollTo(0,0)};
+$('lan').onclick=function(){if(!tr.p)return;var e=tomaTiro();e.salida=salTiro(e);if(e.tiros.length>=24){avisa('Ya hay muchos tiros. Borra el mapa para seguir.');return}e.tiros=e.tiros.concat([{j:tr.j,x:tr.p[0],y:tr.p[1],c:tr.c}]);e.visible=true;tr.p=null;manda('tiro');pintaTiro()};
+$('tde').onclick=function(){var e=tomaTiro();e.tiros=e.tiros.slice(0,-1);manda('tiro');pintaTiro()};
+$('tbo').onclick=function(){var e=tomaTiro();e.tiros=[];tr.p=null;manda('tiro');pintaTiro()};
+
 /* nombre */
 function recientes(){var r=lee('nombres',[]),c=$('rec');c.textContent=r.length?'':'Aquí se guardan los nombres que vayas mostrando.';
  r.forEach(function(x){var b=document.createElement('button');b.className='w mt';b.textContent=x[0]+(x[1]?' · '+x[1]:'');b.onclick=function(){$('nom').value=x[0];$('car').value=x[1];scrollTo(0,0)};c.appendChild(b)})}
@@ -159,9 +199,9 @@ dos('vac','Toca otra vez para borrar todo',function(){S.leaderboard.jugadores=[]
 function json(u,d){return fetch(u+'?_='+Date.now()).then(function(r){return r.ok?r.json():d}).catch(function(){return d})}
 var ya=false;
 function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
- Promise.all(K.map(function(k){return json(RUTA[k]+'estado.json',null)}).concat([json('../matchplay/jugadores.json',[]),json('../hoyo/campo.json',{})])).then(function(r){
-  if(r.slice(0,5).some(function(x){return !x})){ya=false;avisa('No pude cargar los datos. Reintento.');setTimeout(inicia,3000);return}
-  JUG=r[5];CAMPO=r[6];JUG.forEach(function(j){var o=document.createElement('option');o.value=j.nombre;$('dl').appendChild(o)});
+ Promise.all(K.map(function(k){return json(RUTA[k]+'estado.json',null)}).concat([json('../matchplay/jugadores.json',[]),json('../hoyo/campo.json',{}),json('../mapas/lista.json',[])])).then(function(r){
+  if(r.slice(0,K.length).some(function(x){return !x})){ya=false;avisa('No pude cargar los datos. Reintento.');setTimeout(inicia,3000);return}
+  JUG=r[K.length];CAMPO=r[K.length+1];LISTA=r[K.length+2];JUG.forEach(function(j){var o=document.createElement('option');o.value=j.nombre;$('dl').appendChild(o)});
   K.forEach(function(k,i){base[k]=r[i];S[k]=VIVO.mezcla(k,r[i]);if(k==='mini')linea[k]=true;
    VIVO.escucha(k,function(){llega(k);if(!document.activeElement||document.activeElement===document.body||document.activeElement.tagName==='BUTTON'){if(k==='matchplay')llenaMatch();if(k==='nombre')llenaNombre()}if(k==='hoyo'&&!cola[k]&&!enviando[k])ponHoyo()},function(ok){linea[k]=ok;estado()})});
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('matchplay')})}
