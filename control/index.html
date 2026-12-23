@@ -61,8 +61,8 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 <div id="pre"></div>
 
 <section id="s-matchplay" class="cols"><div>
-<div class="g2 mt"><div class="pj"><div class="t na" id="nA"></div><div class="big" id="pA" style="color:#FFA300">0</div><button class="mas na" data-p="A,1">+1 punto</button><button data-p="A,-1">Quitar 1</button></div>
-<div class="pj"><div class="t bl" id="nB"></div><div class="big" id="pB">0</div><button class="mas bl" data-p="B,1">+1 punto</button><button data-p="B,-1">Quitar 1</button></div></div>
+<div class="g2 mt"><div class="pj"><div class="t na" id="nA"></div><div class="big" id="pA" style="color:#FFA300">0</div><button class="mas na" data-p="A,1">+1 punto</button><button data-p="A,-1">Quitar 1</button><button id="cfA">Cambiar foto</button></div>
+<div class="pj"><div class="t bl" id="nB"></div><div class="big" id="pB">0</div><button class="mas bl" data-p="B,1">+1 punto</button><button data-p="B,-1">Quitar 1</button><button id="cfB">Cambiar foto</button></div></div>
 <button class="w mt" id="des" disabled>Deshacer</button>
 <div class="sw"><span>Marcador grande</span><button data-v="matchplay"></button></div><div class="sw"><span>Marcador pequeño</span><button data-v="mini"></button></div>
 </div><div><h2>Resultado final</h2><div class="g2"><input id="fin" placeholder="3&amp;2 o 1 UP" autocomplete="off" aria-label="Resultado final"><button class="na" id="gana">Poner GANA</button></div><button class="w mt" id="qui" hidden>Quitar resultado final</button>
@@ -109,7 +109,7 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 <div style="display:flex;justify-content:space-between;align-items:center"><h1 id="et"></h1><button id="ex">Cerrar</button></div>
 <h2 style="margin-top:14px">Mis jugadores</h2><div class="lb" id="el"></div>
 <label for="en">Nombre</label><input id="en" maxlength="40" autocomplete="off">
-<div class="g2 mt"><button id="ef">Elegir de Fotos</button><button id="ep">Pegar recorte</button></div><input type="file" id="ei" accept="image/*" hidden>
+<div class="g2 mt"><button id="ef" class="na">Subir foto</button><button id="ep">Pegar recorte</button></div><input type="file" id="ei" accept="image/*" hidden>
 <p class="nota" id="eh"></p>
 <canvas id="ec" class="mt" width="600" height="480"></canvas><label for="ez">Tamaño (o usa dos dedos)</label><input type="range" id="ez" min="0" max="1000" aria-label="Tamaño de la foto">
 <button class="na w mt" id="eg" style="min-height:64px;font-size:19px">Usar este jugador</button><button class="w mt" id="eb" hidden>Borrar de mi lista</button>
@@ -180,7 +180,7 @@ function mini(caja,f,k){var d=datosFoto(f,k),key=(f||'')+(d?'+':'');if(caja.getA
 function pintaJug(){if(!S.matchplay)return;['A','B'].forEach(function(x){var j=S.matchplay[x.toLowerCase()],b=$('jf'+x);b.querySelector('.nm').textContent=j.nombre;mini(b.querySelector('.mi'),j.foto,'foto'+x)})}
 /* si los servidores perdieron la foto y este aparato la tiene, la vuelve a mandar */
 function repone(){['A','B'].forEach(function(x){var f=S.matchplay[x.toLowerCase()].foto,k='foto'+x,v=VIVO.ult[k],d;if(!f||f.indexOf('vivo:')!==0||(v&&'vivo:'+v.d.id===f))return;d=datosFoto(f,k);if(d){S[k]=d;manda(k)}})}
-$('jfA').onclick=function(){abreEd('A')};$('jfB').onclick=function(){abreEd('B')};$('ex').onclick=function(){$('ed').hidden=true};
+$('jfA').onclick=function(){abreEd('A')};$('jfB').onclick=function(){abreEd('B')};$('cfA').onclick=$('jfA').onclick;$('cfB').onclick=$('jfB').onclick;$('ex').onclick=function(){$('ed').hidden=true};
 function abreEd(x){var j=S.matchplay[x.toLowerCase()];ed={l:x,img:null,s:1,x:0,y:0};edj={nombre:j.nombre,foto:j.foto,d:datosFoto(j.foto,'foto'+x)};$('et').textContent=x==='A'?'Jugador izquierda':'Jugador derecha';$('en').value=j.nombre;$('eh').textContent='Sube un PNG transparente y se acomoda solo. Si no lo tienes: en Fotos, mantén el dedo sobre la persona, toca Copiar y aquí Pegar recorte.';$('ed').hidden=false;$('ed').scrollTop=0;listaEd();pintaEd()}
 function listaEd(){var L=$('el');L.textContent='';MIOS.map(function(m){return{nombre:m.nombre,foto:'vivo:'+m.id,d:m,id:m.id}}).concat(JUG).forEach(function(j){var b=document.createElement('button'),c=document.createElement('div'),n=document.createElement('span');c.className='mi';b.appendChild(c);n.textContent=j.nombre;b.appendChild(n);mini(c,j.foto,'-');b.setAttribute('aria-label',j.nombre);
  b.onclick=function(){ed.img=null;edj={nombre:j.nombre,foto:j.foto,d:j.d?{id:j.d.id,c:j.d.c,m:j.d.m}:null,id:j.id};$('en').value=j.nombre;pintaEd()};L.appendChild(b)})}
@@ -198,7 +198,7 @@ function desl(){$('ez').value=1000*Math.log(ed.s/ed.min)/Math.log(ed.max/ed.min)
 function zoom(s,cx,cy){s=Math.max(ed.min,Math.min(ed.max,s));ed.x=cx-(cx-ed.x)*s/ed.s;ed.y=cy-(cy-ed.y)*s/ed.s;ed.s=s}
 $('ez').oninput=function(){if(!ed.img)return;zoom(ed.min*Math.pow(ed.max/ed.min,$('ez').value/1000),300,200);pintaEd()};
 $('ef').onclick=function(){$('ei').value='';$('ei').click()};$('ei').onchange=function(){if($('ei').files[0])abreImg($('ei').files[0])};
-$('ep').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.read){avisa('Aquí no se puede pegar. Guarda el recorte en Fotos y usa Elegir de Fotos.');return}
+$('ep').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.read){avisa('Aquí no se puede pegar. Guarda el recorte en Fotos y usa Subir foto.');return}
  navigator.clipboard.read().then(function(L){var t,it;L.forEach(function(i){i.types.forEach(function(y){if(/^image\//.test(y)&&!t){t=y;it=i}})});if(!t){avisa('No hay ninguna imagen copiada.');return}return it.getType(t).then(abreImg)}).catch(function(){avisa('No pude pegar. Copia la imagen otra vez y acepta Pegar.')})};
 document.addEventListener('paste',function(ev){if($('ed').hidden)return;var L=ev.clipboardData&&ev.clipboardData.items||[],i;for(i=0;i<L.length;i++)if(/^image\//.test(L[i].type)){ev.preventDefault();abreImg(L[i].getAsFile());return}});
 var ptr={};function pc(ev){var r=$('ec').getBoundingClientRect();return[(ev.clientX-r.left)*600/r.width,(ev.clientY-r.top)*480/r.height]}
