@@ -1,0 +1,16 @@
+{
+ "diseno": 1,
+ "visible": true,
+ "torneo": "Pal-Berdy Match Play",
+ "ronda": "Semifinal",
+ "total": 18,
+ "a": {
+  "nombre": "Golfista Uno",
+  "foto": ""
+ },
+ "b": {
+  "nombre": "Golfista Dos",
+  "foto": ""
+ },
+ "hoyos": "AEBAAEBEAEAB"
+}
