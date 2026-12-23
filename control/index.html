@@ -34,23 +34,38 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 .fi{background:#232528;border-radius:10px;padding:8px;margin-top:8px}.fi .n{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:4px}.ps{flex:none;min-width:46px;height:34px;padding:0 8px;border-radius:7px;background:#3d4146;color:#fff;font:800 24px/35px BC,sans-serif;text-align:center}.ps.uno{background:#FFA300;color:#141517}.fi .n b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}.st b{font:800 28px BC,sans-serif}.st small{display:block;font:500 12px system-ui;color:#b9bdc2}.fi button{min-height:44px;padding:0 10px}.fi .st button{font-size:26px;min-height:50px}
 #av{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:532px;margin:auto;background:#fff;color:#141517;border-radius:10px;padding:12px 14px;font-weight:600;z-index:10}
-.nota{font-size:14px;color:#b9bdc2;margin:8px 0 0}[hidden]{display:none!important}
+.nota{font-size:14px;color:#b9bdc2;margin:8px 0 0}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 20px;align-items:start}
+#lis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 12px}
+/* iPad vertical */
+@media(min-width:700px){main{max-width:980px;padding-left:22px;padding-right:22px}h1{font-size:36px}#con{font-size:16px}
+nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;font-size:23px}#av{max-width:560px}
+#pre{max-width:640px;padding-top:min(56.25%,360px);margin:0 auto}
+#s-hoyo,#s-nombre{max-width:640px;margin:auto}.cols h2:first-child{margin-top:20px}
+.pj .t{font-size:26px}.pj .big{font-size:110px}.pj .mas{min-height:92px;font-size:25px}
+#s-tiro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 20px;align-items:start}#tt{grid-column:1/-1}#map{height:calc(100vh - 230px);height:calc(100dvh - 230px)}.tc .seg:first-child{margin-top:0}.tc .seg button{min-height:58px}
+.tc #lan{min-height:84px!important;font-size:24px!important}}
+/* iPad horizontal: la vista previa queda fija a la izquierda */
+@media(min-width:700px) and (orientation:landscape){main{max-width:1500px}#app{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3.6fr);gap:0 22px;align-items:start}
+#pre{position:sticky;top:12px;max-width:none;width:100%;padding-top:56.25%;margin:0}#app>section{grid-column:2;max-width:none;width:100%;margin:0}#app>#s-tiro{grid-column:1/-1}
+#map{height:max(300px,calc(100vh - 230px));height:max(300px,calc(100dvh - 230px))}.cols,#lis{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.cols h2:first-child{margin-top:4px}.pj .t{font-size:22px;padding:11px 4px}
+#s-matchplay>div>.mt:first-child,#s-leaderboard>.sw:first-child{margin-top:0}}
+[hidden]{display:none!important}
 </style></head><body>
 <main><div id="top"><h1>El control</h1><div id="con" role="status">Conectando</div></div>
 <div id="pide" hidden><p>Este teléfono no tiene la clave. Abre el enlace de control completo o pega la clave aquí.</p><input id="cl" type="password" autocomplete="off" aria-label="Clave"><button class="na w mt" id="cle">Entrar</button></div>
 <div id="app" hidden>
 <div id="pre"></div>
 
-<section id="s-matchplay">
+<section id="s-matchplay" class="cols"><div>
 <div class="g2 mt"><div class="pj"><div class="t na" id="nA"></div><div class="big" id="pA" style="color:#FFA300">0</div><button class="mas na" data-p="A,1">+1 punto</button><button data-p="A,-1">Quitar 1</button></div>
 <div class="pj"><div class="t bl" id="nB"></div><div class="big" id="pB">0</div><button class="mas bl" data-p="B,1">+1 punto</button><button data-p="B,-1">Quitar 1</button></div></div>
 <button class="w mt" id="des" disabled>Deshacer</button>
 <div class="sw"><span>Marcador grande</span><button data-v="matchplay"></button></div><div class="sw"><span>Marcador pequeño</span><button data-v="mini"></button></div>
-<h2>Resultado final</h2><div class="g2"><input id="fin" placeholder="3&amp;2 o 1 UP" autocomplete="off" aria-label="Resultado final"><button class="na" id="gana">Poner GANA</button></div><button class="w mt" id="qui" hidden>Quitar resultado final</button>
+</div><div><h2>Resultado final</h2><div class="g2"><input id="fin" placeholder="3&amp;2 o 1 UP" autocomplete="off" aria-label="Resultado final"><button class="na" id="gana">Poner GANA</button></div><button class="w mt" id="qui" hidden>Quitar resultado final</button>
 <h2>Jugadores</h2><datalist id="dl"></datalist>
 <div class="g2"><div><label for="jA">Izquierda</label><input id="jA" list="dl" autocomplete="off"></div><div><label for="jB">Derecha</label><input id="jB" list="dl" autocomplete="off"></div></div>
 <div class="g2"><div><label for="tor">Torneo</label><input id="tor" autocomplete="off"></div><div><label for="ron">Ronda</label><input id="ron" autocomplete="off"></div></div>
-<button class="w mt" id="gua">Guardar nombres</button><button class="w mt" id="nue">Nuevo match desde 0 a 0</button><p class="nota" id="nof"></p>
+<button class="w mt" id="gua">Guardar nombres</button><button class="w mt" id="nue">Nuevo match desde 0 a 0</button><p class="nota" id="nof"></p></div>
 </section>
 
 <section id="s-hoyo" hidden>
@@ -63,12 +78,12 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 <section id="s-tiro" hidden>
 <div class="t" id="tt" style="font-size:24px;margin:4px 0 8px"></div>
 <svg id="map" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Mapa del hoyo. Toca donde cayó la bola"></svg>
-<div class="seg" id="sj"><button class="oj" data-j="A"></button><button data-j="B"></button></div>
+<div class="tc"><div class="seg" id="sj"><button class="oj" data-j="A"></button><button data-j="B"></button></div>
 <div class="seg" id="sc"><button data-c="-1">Curva izq.</button><button data-c="0">Recta</button><button data-c="1">Curva der.</button></div>
 <button class="na w mt" id="lan" style="min-height:64px;font-size:20px">Lanzar tiro</button>
 <div class="g2 mt"><button id="tde">Quitar último</button><button id="tbo">Borrar tiros</button></div>
 <div class="sw"><span>Mapa del tiro</span><button data-v="tiro"></button></div>
-<button class="w mt" id="mba" aria-pressed="false">Mover la bandera</button><p class="nota" id="tno"></p>
+<button class="w mt" id="mba" aria-pressed="false">Mover la bandera</button><p class="nota" id="tno"></p></div>
 </section>
 
 <section id="s-nombre" hidden>
