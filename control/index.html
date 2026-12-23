@@ -101,7 +101,7 @@ function envia(k){if(enviando[k]){timers[k]=setTimeout(function(){envia(k)},200)
   var A=function(){return pide(VIVO.url(k),{method:'POST',body:f.cuerpo})},B=function(){return pide(VIVO.url(k)+'/publish?message='+encodeURIComponent(f.cuerpo),{})};
   /* dos vias de envio: recuerda la que funciono. El mismo mensaje repetido no hace dano. */
   return (via?B:A)().catch(function(e){if(e.message==='429')throw e;return (via?A:B)().then(function(){via=via?0:1})}).then(function(){if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
- }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();var lim=String(e.message)==='429';avisa(lim?'Demasiados cambios seguidos. Reintento en unos segundos.':'No se pudo enviar. Sigo intentando.');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},lim?8000:3000)})}
+ }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();var lim=String(e.message)==='429';avisa(lim?'Demasiados cambios seguidos. Reintento en unos segundos.':'No se pudo enviar. Sigo intentando. ('+(e.message||e.name)+')');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},lim?8000:3000)})}
 function llega(k){if(cola[k]||enviando[k]||!base[k])return;S[k]=VIVO.mezcla(k,base[k]);pinta()}
 
 /* pantalla */
