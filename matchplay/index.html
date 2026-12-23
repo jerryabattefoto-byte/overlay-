@@ -30,7 +30,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 .pan:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0,rgba(255,255,255,.09) 34px,rgba(255,255,255,0) 34px,rgba(255,255,255,0) 86px)}
 .pan:after{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(10,11,12,0),rgba(10,11,12,.6))}
 .ret{position:absolute;left:-85px;top:0;width:600px;height:480px;transform:skewX(10deg)}
-.ret svg,.ret img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.ret svg,.ret img,.ret canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .ret svg{filter:none}
 /* centro */
 #cen{left:436px;top:98px;width:688px;height:480px;background:linear-gradient(#34373b 0,#1f2124 46%,#111214 50%,#1b1d1f 100%)}
@@ -91,7 +91,8 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="marco"><div id="luz"></div></div>
 </div></div>
 <template id="sil"><svg viewBox="0 0 430 392" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="gID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset="1" stop-color="#565b61"/></linearGradient></defs><g fill="url(#gID)"><path d="M30 400c4-86 48-116 128-130h114c80 14 124 44 128 130z"/><path d="M176 226h78v62l-39 34-39-34z"/><path d="M151 128h128v52c0 46-30 78-64 78s-64-32-64-78z"/></g><path d="M176 272l39 46 39-46 16 10-38 66h-34l-38-66z" fill="#3c4045"/><path d="M146 132c-4-58 28-88 70-88s72 30 68 88z" fill="#3c4045"/><path d="M140 128c44-16 104-16 150 0 20 6 34 14 38 24-62-14-128-14-184 0-6-8-8-16-4-24z" fill="#2a2d30"/></svg></template>
-<script src="../vivo.js?v=3"></script>
+<script src="../foto.js?v=1"></script>
+<script src="../vivo.js?v=4"></script>
 <script>
 /* Datos en estado.json: puntosA y puntosB (numeros). El cartel "2 UP" o "EMPATE" se calcula solo.
    estado: opcional, para escribirlo a mano (ej. "GANA 3&2"). Fotos en fotos/, 600x480 o proporcional, sin fondo. */
@@ -107,7 +108,11 @@ function calcula(e){var a=+e.puntosA||0,b=+e.puntosB||0,d=a-b;
 function num(id,v,anima){var c=$(id),b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;s.textContent=v;b.appendChild(s);
  if(anima&&x){x.className='va';b.className='viene';c.appendChild(b);setTimeout(function(){if(x.parentNode)c.removeChild(x)},600)}else{c.textContent='';c.appendChild(b)}
  b.style.fontSize=String(v).length>2?'215px':''}
-function foto(id,f){var r=$(id).firstChild;r.textContent='';if(/^fotos\/[\w.-]+(\?[\w=.-]*)?$/.test(f||'')){var i=new Image();i.src=f;i.alt='';i.onerror=function(){sil(r,id)};r.appendChild(i)}else sil(r,id)}
+function foto(id,f){var r=$(id).firstChild,v=window.VIVO&&VIVO.ult[id==='pA'?'fotoA':'fotoB'],k;f=f||'';
+ if(f.indexOf('vivo:')===0){var d=v&&v.d;k=d&&'vivo:'+d.id===f?f:'espera:'+f}else k=f;
+ if(r.getAttribute('data-f')===k&&r.firstChild)return;r.setAttribute('data-f',k);
+ if(k.indexOf('vivo:')===0){FOTO.arma(d,function(c){if(r.getAttribute('data-f')!==k)return;if(!c){sil(r,id);return}r.textContent='';r.appendChild(c)});return}
+ r.textContent='';if(/^fotos\/[\w.-]+(\?[\w=.-]*)?$/.test(f)){var i=new Image();i.src=f;i.alt='';i.onerror=function(){sil(r,id)};r.appendChild(i)}else sil(r,id)}
 function sil(r,id){r.textContent='';var n=document.importNode($('sil').content,true);r.appendChild(n);r.innerHTML=r.innerHTML.replace(/gID/g,'g'+id)}
 function nums(v,r,an){var m=Math.max(String(r.a).length,String(r.b).length),c=m>2?'215px':m>1?'310px':'';if(!an||String(r.a)!==String(v.a))num('nA',r.a,an);if(!an||String(r.b)!==String(v.b))num('nB',r.b,an);['nA','nB'].forEach(function(i){$(i).lastChild.style.fontSize=c})}
 function est(r){$('est').className=r.l==='A'?'nar':r.l==='B'?'bla':'osc2';t('est',r.est,66,300)}
@@ -133,7 +138,7 @@ function junta(){if(!ue)return;if(diseno===null)diseno=ue.diseno;else if(ue.dise
 function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;
  x.onload=function(){try{if(x.status===200){ue=JSON.parse(x.responseText);junta()}}catch(z){}};
  x.onloadend=function(){setTimeout(consulta,3000)};x.send()}
-VV.escucha('matchplay',junta);
+VV.escucha('matchplay',junta);function llegaFoto(){if(actual){foto('pA',actual.a.foto);foto('pB',actual.b.foto)}}VV.escucha('fotoA',llegaFoto);VV.escucha('fotoB',llegaFoto);
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60px BC'),document.fonts.load('700 42px BC')]).then(consulta,consulta);else setTimeout(consulta,600);
 })();
 </script></body></html>

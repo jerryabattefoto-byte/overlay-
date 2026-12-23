@@ -16,9 +16,9 @@ function recibe(cuerpo){var o;try{o=JSON.parse(cuerpo)}catch(e){return}if(!o||ty
 function avisa(){var ok=cons.some(function(c){return c.ok});est.forEach(function(f){f(ok)})}
 function cad(s){var b=txt(s);return[b.length>>8,b.length&255].concat(Array.prototype.slice.call(b))}
 function paq(t,cuerpo){var n=cuerpo.length,l=[],d;do{d=n%128;n=Math.floor(n/128);l.push(n?d|128:d)}while(n);return new Uint8Array([t].concat(l,cuerpo))}
-function pub(c,k,cuerpo){var id=num=num%65000+1,p=cad(TEMA+'/'+k).concat([id>>8,id&255],Array.prototype.slice.call(txt(cuerpo)));esp[id]=k;try{c.ws.send(paq(0x33,p))}catch(e){}return id}
+function pub(c,k,cuerpo){var id=num=num%65000+1,p=cad(TEMA+'/'+k).concat([id>>8,id&255],Array.prototype.slice.call(txt(cuerpo)));esp[id]=k;if(cuerpo.length>20000){if(c.chico)return id;c.gran=Date.now()}try{c.ws.send(paq(0x33,p))}catch(e){}return id}
 function conecta(u,i){var c=cons[i]=cons[i]||{ok:false,falla:0},ws,buf=new Uint8Array(0),vivo=Date.now(),fin=false,ping;
- function cae(){if(fin)return;fin=true;clearInterval(ping);if(c.ok){c.ok=false}avisa();try{ws.close()}catch(e){}c.falla++;setTimeout(function(){conecta(u,i)},Math.min(15000,1500*c.falla))}
+ function cae(){if(fin)return;fin=true;clearInterval(ping);if(c.ok){c.ok=false}/* si un servidor corta justo despues de una foto, no se le mandan mas */if(c.gran&&Date.now()-c.gran<6000)c.chico=true;avisa();try{ws.close()}catch(e){}c.falla++;setTimeout(function(){conecta(u,i)},Math.min(15000,1500*c.falla))}
  try{ws=new WebSocket(u,'mqtt')}catch(e){cae();return}
  c.ws=ws;ws.binaryType='arraybuffer';
  ws.onopen=function(){ws.send(paq(0x10,cad('MQTT').concat([4,2,0,45],cad('pb'+Math.random().toString(36).slice(2,14)))))};
@@ -29,14 +29,14 @@ function conecta(u,i){var c=cons[i]=cons[i]||{ok:false,falla:0},ws,buf=new Uint8
  function paquete(h,b){var t=h>>4,k;
   if(t===2){if(b[1]!==0){cae();return}c.ok=true;c.falla=0;var s=[0,1];Object.keys(oyen).forEach(function(x){s=s.concat(cad(TEMA+'/'+x),[1])});ws.send(paq(0x82,s));for(k in mios)pub(c,k,mios[k]);avisa()}
   else if(t===3){var n=b[0]*256+b[1],p=2+n,qos=(h>>1)&3;if(qos){ws.send(new Uint8Array([0x40,2,b[p],b[p+1]]));p+=2}recibe(new TextDecoder().decode(b.subarray(p)))}
-  else if(t===4){var id=b[0]*256+b[1],f=esp[id];delete esp[id];if(typeof f==='function')f()}}}
+  else if(t===4){var id=b[0]*256+b[1],f=esp[id];delete esp[id];c.gran=0;if(typeof f==='function')f()}}}
 window.VIVO={PUB:PUB,b2u:b2u,ult:ult,
  /* gana lo mas nuevo: el mensaje en vivo o el archivo estado.json (campo t, en milisegundos) */
  mezcla:function(k,e){var l=ult[k],r={},i;for(i in e)r[i]=e[i];if(l&&l.t>(+e.t||0))for(i in l.d)if(i!=='diseno'&&i!=='t')r[i]=l.d[i];return r},
  escucha:function(k,fn,estado){(oyen[k]=oyen[k]||[]).push(fn);if(estado)est.push(estado);if(arr||!window.WebSocket)return;arr=true;
   setTimeout(function(){SERV.forEach(conecta)},0)},
  /* envia a todos los servidores y termina cuando el primero confirma */
- manda:function(k,cuerpo){mios[k]=cuerpo;return new Promise(function(si,no){var v=cons.filter(function(c){return c.ok}),t=setTimeout(function(){no(new Error('sin respuesta'))},6000);
+ manda:function(k,cuerpo){mios[k]=cuerpo;return new Promise(function(si,no){var v=cons.filter(function(c){return c.ok}),t=setTimeout(function(){no(new Error('sin respuesta'))},cuerpo.length>20000?25000:6000);
   if(!v.length){clearTimeout(t);no(new Error('sin conexión'));return}v.forEach(function(c){esp[pub(c,k,cuerpo)]=function(){clearTimeout(t);si()}})})},
  firma:function(k,d,llave){var t=Math.max(Date.now(),ult[k]?ult[k].t+1:0),m=JSON.stringify({k:k,t:t,d:d});
   return sub.sign(FIR,llave,txt(m)).then(function(s){return{cuerpo:JSON.stringify({m:m,s:b2u(s)}),x:{k:k,t:t,d:d}}})}};
