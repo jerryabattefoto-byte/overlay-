@@ -78,7 +78,7 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},RUTA={nombre:'../',matchplay:'../matchplay/',mini:'../matchplay-mini/',hoyo:'../hoyo/',leaderboard:'../leaderboard/'},
- S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},cola={},enviando={},timers={},linea={},h={n:1},avT;
+ S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},cola={},enviando={},timers={},linea={},via=0,h={n:1},avT;
 function lee(k,d){try{var x=localStorage.getItem('pb_'+k);return x===null?d:JSON.parse(x)}catch(e){return d}}
 function pone(k,v){try{localStorage.setItem('pb_'+k,JSON.stringify(v))}catch(e){}}
 function copia(x){return JSON.parse(JSON.stringify(x))}
@@ -97,8 +97,10 @@ function manda(k){$('av').hidden=true;pinta();cola[k]=1;estado();clearTimeout(ti
 function envia(k){if(enviando[k]){timers[k]=setTimeout(function(){envia(k)},200);return}
  var d=copia(S[k]);delete d.t;delete d.diseno;delete cola[k];enviando[k]=1;estado();
  VIVO.firma(k,d,llave).then(function(f){if(new Blob([f.cuerpo]).size>4000){avisa('La lista es muy larga. Quita algunos jugadores.');return}
-  var c=new AbortController(),tm=setTimeout(function(){c.abort()},8000);
-  return fetch(VIVO.url(k),{method:'POST',body:f.cuerpo,signal:c.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error(r.status);if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
+  var pide=function(u,o){var c=new AbortController(),tm=setTimeout(function(){c.abort()},6000);o.signal=c.signal;o.cache='no-store';return fetch(u,o).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error(r.status)},function(e){clearTimeout(tm);throw e})};
+  var A=function(){return pide(VIVO.url(k),{method:'POST',body:f.cuerpo})},B=function(){return pide(VIVO.url(k)+'/publish?message='+encodeURIComponent(f.cuerpo),{})};
+  /* dos vias de envio: recuerda la que funciono. El mismo mensaje repetido no hace dano. */
+  return (via?B:A)().catch(function(e){if(e.message==='429')throw e;return (via?A:B)().then(function(){via=via?0:1})}).then(function(){if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
  }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();var lim=String(e.message)==='429';avisa(lim?'Demasiados cambios seguidos. Reintento en unos segundos.':'No se pudo enviar. Sigo intentando.');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},lim?8000:3000)})}
 function llega(k){if(cola[k]||enviando[k]||!base[k])return;S[k]=VIVO.mezcla(k,base[k]);pinta()}
 
