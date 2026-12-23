@@ -18,7 +18,7 @@ h1{font-size:28px;line-height:1;margin:0}h2{font-size:22px;line-height:1;margin:
 #pre{position:relative;width:100%;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#333}#pre iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0f1011;border-top:1px solid #333;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:9}
 nav button{flex:1;background:none;border:0;color:#b9bdc2;min-height:52px;font:700 18px BC,sans-serif;text-transform:uppercase;border-radius:8px;padding:0 4px}
-#map{display:block;width:100%;height:min(49vh,540px);background:#232528;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;padding:8px}
+#mz{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mz>div{position:absolute;right:10px;top:10px;display:grid;gap:8px}#mz button{width:52px;height:52px;min-height:0;padding:0;font-size:28px;line-height:1;background:rgba(52,55,60,.92)}#mz #zt{font-size:13px;line-height:1.15}#map{pointer-events:none;display:block;width:100%;height:min(49vh,540px);background:#232528;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;padding:8px}
 .seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seg button[aria-pressed=true]{background:#eef0f1;color:#141517}.seg button.oj[aria-pressed=true]{background:#FFA300}nav button[aria-current=true]{background:#FFA300;color:#141517}
 button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:#fff;background:#33363b;border:0;border-radius:10px;min-height:50px;padding:0 14px;cursor:pointer}
 button:active{filter:brightness(1.25)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -81,7 +81,7 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 
 <section id="s-tiro" hidden>
 <div class="t" id="tt" style="font-size:24px;margin:4px 0 8px"></div>
-<svg id="map" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Mapa del hoyo. Toca donde cayó la bola"></svg>
+<div id="mz"><svg id="map" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Mapa del hoyo. Un toque marca dónde cayó la bola, dos dedos acercan"></svg><div><button id="zm" aria-label="Acercar">+</button><button id="zn" aria-label="Alejar">−</button><button id="zt">Ver todo</button></div></div>
 <div class="tc"><div class="seg" id="sj"><button class="oj" data-j="A"></button><button data-j="B"></button></div>
 <div class="seg" id="sc"><button data-c="-1">Curva izq.</button><button data-c="0">Recta</button><button data-c="1">Curva der.</button></div>
 <button class="na w mt" id="lan" style="min-height:64px;font-size:20px">Lanzar tiro</button>
@@ -227,22 +227,42 @@ $('ant').onclick=function(){mueve(-1)};$('sig').onclick=function(){mueve(1)};$('
 var MP={},tr={j:'A',c:0,p:null,modo:'bola'},capa=null,mapa=null;
 function hTiro(){return LISTA.indexOf(h.n)>=0?h.n:S.tiro.hoyo}
 function eTiro(){var x=hTiro();return String(x)===String(S.tiro.hoyo)?S.tiro:{hoyo:x,visible:S.tiro.visible,bandera:null,tiros:[],salida:S.tiro.salida}}
-function abreTiro(){var x=hTiro(),f=function(m){mapa=m;tr.p=null;pintaTiro()};$('tno').textContent=x===h.n?'':'El hoyo '+h.n+' todavía no tiene mapa. Se muestra el hoyo '+x+'.';
+function abreTiro(){var x=hTiro(),f=function(m){if(mapa!==m)zo={s:1,x:0,y:0};mapa=m;tr.p=null;pintaTiro()};$('tno').textContent=x===h.n?'':'El hoyo '+h.n+' todavía no tiene mapa. Se muestra el hoyo '+x+'.';
  if(MP[x]){f(MP[x]);return}mapa=null;$('map').textContent='';json('../mapas/'+x+'.json',null).then(function(m){if(m){MP[x]=m;f(m)}else avisa('No pude cargar el mapa del hoyo '+x+'.')})}
 function apell(j){return String((S.matchplay[j]||{}).nombre||'').trim().split(/\s+/).pop()}
 function salTiro(e){return e.tiros.length?e.salida:$('sal').value}
 function pintaTiro(){if(!mapa)return;var e=eTiro(),T=e.tiros||[],s=salTiro(e),g;$('tt').textContent='Hoyo '+mapa.hoyo+' · '+(tr.modo==='bandera'?'Toca dónde va la bandera':'Toca dónde cayó la bola');
- capa=MAPA.base($('map'),mapa,{salida:s,bandera:e.bandera});
- T.forEach(function(t,i){MAPA.linea(capa.tiros,MAPA.curva(MAPA.desde(mapa,s,T,t.j,i),[t.x,t.y],t.c),t.j)});T.forEach(function(t){MAPA.bola(capa.arriba,[t.x,t.y],t.j)});
- if(tr.p){g=MAPA.el(capa.arriba,'g',{opacity:.95});MAPA.el(g,'path',{d:MAPA.curva(MAPA.desde(mapa,s,T,tr.j),tr.p,tr.c),fill:'none',stroke:tr.j==='B'?'#fff':'#FFB733','stroke-width':9,'stroke-dasharray':'22 16'});MAPA.el(g,'circle',{cx:tr.p[0],cy:tr.p[1],r:74,fill:'#fff','fill-opacity':.2,stroke:'#fff','stroke-width':5});MAPA.bola(g,tr.p,tr.j)}
+ capa=MAPA.base($('map'),mapa,{salida:s,bandera:e.bandera});vista();
+ T.forEach(function(t,i){MAPA.linea(capa.tiros,MAPA.curva(MAPA.desde(mapa,s,T,t.j,i),[t.x,t.y],t.c),t.j)});T.forEach(function(t){chico(MAPA.bola(capa.arriba,[t.x,t.y],t.j))});if(zo.s>1){chico(capa.bandera);[].forEach.call(capa.tiros.querySelectorAll('path'),function(q){q.setAttribute('stroke-width',q.getAttribute('stroke-width')/zo.s)})}
+ if(tr.p){g=MAPA.el(capa.arriba,'g',{opacity:.95});MAPA.el(g,'path',{d:MAPA.curva(MAPA.desde(mapa,s,T,tr.j),tr.p,tr.c),fill:'none',stroke:tr.j==='B'?'#fff':'#FFB733','stroke-width':9/zo.s,'stroke-dasharray':22/zo.s+' '+16/zo.s});MAPA.el(g,'circle',{cx:tr.p[0],cy:tr.p[1],r:74/zo.s,fill:'#fff','fill-opacity':.2,stroke:'#fff','stroke-width':5/zo.s});chico(MAPA.bola(g,tr.p,tr.j))}
  todos('[data-j]',function(b){var j=b.getAttribute('data-j');b.textContent=apell(j.toLowerCase())||('Jugador '+j);b.setAttribute('aria-pressed',j===tr.j)});todos('[data-c]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-c')===tr.c)});
  $('lan').disabled=!tr.p;$('lan').style.opacity=tr.p?1:.45;$('tde').disabled=$('tbo').disabled=!T.length;$('mba').setAttribute('aria-pressed',tr.modo==='bandera');$('mba').className='w mt'+(tr.modo==='bandera'?' bl':'');$('mba').textContent=tr.modo==='bandera'?'Listo, bandera puesta':'Mover la bandera'}
-function toca(ev){var c=$('map').getScreenCTM(),p,v=mapa.vb;if(!c)return;p=$('map').createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;p=p.matrixTransform(c.inverse());p=[Math.round(Math.max(v[0],Math.min(v[0]+v[2],p.x))),Math.round(Math.max(v[1],Math.min(v[1]+v[3],p.y)))];
- if(tr.modo==='bandera'){tomaTiro().bandera=p}else tr.p=p;pintaTiro()}
+/* acercamiento: solo en este aparato, no cambia lo que sale al aire */
+var zo={s:1,x:0,y:0},ZM=8,dd={},gz=null;
+function chico(o){if(zo.s>1)o.setAttribute('transform',o.getAttribute('transform')+' scale('+1/zo.s+')')}
+function vista(){var v=mapa.vb,w=v[2]/zo.s,q=v[3]/zo.s;zo.x=Math.max(v[0],Math.min(v[0]+v[2]-w,zo.x));zo.y=Math.max(v[1],Math.min(v[1]+v[3]-q,zo.y));$('map').setAttribute('viewBox',[zo.x,zo.y,w,q].join(' '));$('zt').hidden=$('zn').hidden=zo.s<=1.01;$('zm').disabled=zo.s>=ZM}
+function enMapa(x,y){var c=$('map').getScreenCTM(),p=$('map').createSVGPoint();p.x=x;p.y=y;p=p.matrixTransform(c.inverse());return[p.x,p.y]}
+/* deja el punto m del mapa debajo de la pantalla x,y con acercamiento n */
+function lleva(m,x,y,n){var q;zo.s=Math.max(1,Math.min(ZM,n));vista();q=enMapa(x,y);zo.x+=m[0]-q[0];zo.y+=m[1]-q[1];vista()}
+function boton(f){return function(){if(!mapa)return;var b=$('map').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;lleva(tr.p&&zo.s<1.01?tr.p:enMapa(x,y),x,y,zo.s*f);pintaTiro()}}
+$('zm').onclick=boton(1.8);$('zn').onclick=boton(1/1.8);$('zt').onclick=function(){zo.s=1;pintaTiro()};
+function toca(p){var v=mapa.vb;p=[Math.round(Math.max(v[0],Math.min(v[0]+v[2],p[0]))),Math.round(Math.max(v[1],Math.min(v[1]+v[3],p[1])))];
+ if(tr.modo==='bandera')tomaTiro().bandera=p;else tr.p=p;pintaTiro()}
 function tomaTiro(){var e=eTiro();if(e!==S.tiro)S.tiro=e;return e}
-var arr=false;$('map').addEventListener('pointerdown',function(ev){if(!mapa)return;arr=true;try{$('map').setPointerCapture(ev.pointerId)}catch(z){}toca(ev);ev.preventDefault()});
-$('map').addEventListener('pointermove',function(ev){if(arr)toca(ev)});
-['pointerup','pointercancel'].forEach(function(n){$('map').addEventListener(n,function(){if(arr&&tr.modo==='bandera')manda('tiro');arr=false})});
+/* un toque marca; un dedo sobre la bola la mueve; un dedo en otro lado mueve el mapa; dos dedos acercan */
+function par(){var i=Object.keys(dd),a=dd[i[0]],b=dd[i[1]];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))}}
+function marca(){return tr.modo==='bandera'?(MAPA.punto(eTiro().bandera)||mapa.bandera):tr.p}
+function pone(p){if(tr.modo==='bandera')tomaTiro().bandera=p;else tr.p=p}
+function empieza(ev){var m=marca(),k=$('map').getScreenCTM().a,q=enMapa(ev.clientX,ev.clientY);gz={x:ev.clientX,y:ev.clientY,m:q,mov:false,dos:false,ini:m,agarra:!!m&&Math.hypot(m[0]-q[0],m[1]-q[1])*k<38}}
+$('mz').addEventListener('pointerdown',function(ev){if(!mapa||ev.target.closest('button')||Object.keys(dd).length>1)return;ev.preventDefault();dd[ev.pointerId]=[ev.clientX,ev.clientY];try{$('mz').setPointerCapture(ev.pointerId)}catch(z){}
+ if(Object.keys(dd).length===1)empieza(ev);else{if(gz.agarra&&gz.mov)pone(gz.ini);gz.dos=true;var p=par();gz.d=p.d;gz.s=zo.s;gz.m=enMapa(p.x,p.y);pintaTiro()}});
+$('mz').addEventListener('pointermove',function(ev){if(!dd[ev.pointerId]||!gz)return;dd[ev.pointerId]=[ev.clientX,ev.clientY];var p,q;
+ if(Object.keys(dd).length===2){p=par();lleva(gz.m,p.x,p.y,gz.s*p.d/gz.d);pintaTiro();return}
+ if(!gz.mov&&Math.hypot(ev.clientX-gz.x,ev.clientY-gz.y)<9)return;gz.mov=true;
+ if(gz.agarra&&!gz.dos){q=enMapa(ev.clientX,ev.clientY);toca([gz.ini[0]+q[0]-gz.m[0],gz.ini[1]+q[1]-gz.m[1]])}else if(zo.s>1)lleva(gz.m,ev.clientX,ev.clientY,zo.s)});
+['pointerup','pointercancel'].forEach(function(n){$('mz').addEventListener(n,function(ev){if(!dd[ev.pointerId])return;delete dd[ev.pointerId];var i=Object.keys(dd);
+ if(i.length){gz.mov=true;gz.m=enMapa(dd[i[0]][0],dd[i[0]][1]);return}
+ if(!gz)return;var puso=!gz.dos&&(gz.mov?gz.agarra:n==='pointerup');if(puso&&!gz.mov)toca(enMapa(gz.x,gz.y));if(puso&&tr.modo==='bandera')manda('tiro');gz=null})});
 todos('[data-j]',function(b){b.onclick=function(){tr.j=b.getAttribute('data-j');pintaTiro()}});todos('[data-c]',function(b){b.onclick=function(){tr.c=+b.getAttribute('data-c');pintaTiro()}});
 $('mba').onclick=function(){tr.modo=tr.modo==='bandera'?'bola':'bandera';pintaTiro();scrollTo(0,0)};
 $('lan').onclick=function(){if(!tr.p)return;var e=tomaTiro();e.salida=salTiro(e);if(e.tiros.length>=24){avisa('Ya hay muchos tiros. Borra el mapa para seguir.');return}e.tiros=e.tiros.concat([{j:tr.j,x:tr.p[0],y:tr.p[1],c:tr.c}]);e.visible=true;tr.p=null;manda('tiro');pintaTiro()};
