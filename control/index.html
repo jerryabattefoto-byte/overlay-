@@ -187,7 +187,8 @@ $('nai').onclick=function(){var n=$('nom').value.trim(),c=$('car').value.trim();
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function paso(txt,sub,f,q){var d=el('div','st'),a=el('button','','−'),b=el('button','','+'),m=el('b','',txt);m.appendChild(el('small','',sub));a.setAttribute('aria-label','Bajar '+sub+' de '+q);b.setAttribute('aria-label','Subir '+sub+' de '+q);a.onclick=function(){f(-1)};b.onclick=function(){f(1)};d.appendChild(a);d.appendChild(m);d.appendChild(b);return d}
 function lideres(){var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
- J.slice().sort(function(a,b){return a.score-b.score}).forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
+ /* orden fijo: el de creacion. Solo el overlay ordena por score */
+ J.forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
   n.appendChild(el('b','',j.nombre));q.onclick=function(){J.splice(J.indexOf(j),1);manda('leaderboard')};n.appendChild(q);f.appendChild(n);
   g.appendChild(paso(j.hoyo||'-','hoyo',function(d){var v=j.hoyo==='F'?19:+j.hoyo||0;v=Math.max(0,Math.min(19,v+d));j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')},j.nombre));
   g.appendChild(paso(s?(s>0?'+'+s:String(s)):'E','score',function(d){j.score=s+d;manda('leaderboard')},j.nombre));f.appendChild(g);L.appendChild(f)})}
