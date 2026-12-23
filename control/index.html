@@ -129,10 +129,10 @@ function dos(id,txt,f){var b=$(id),o=b.textContent,t;b.onclick=function(){if(b.g
 dos('nue','Toca otra vez para empezar de 0 a 0',function(){if(nombres()){var m=S.matchplay;m.puntosA=0;m.puntosB=0;m.estado='';manda('matchplay')}});
 
 /* hoyo */
-function dato(){var s=$('sal').value,k=s+'_'+h.n,l=lee('campo',{});return l[k]||(CAMPO[s]||{})[h.n]||null}
+function dato(){var s=$('sal').value,k=s+'_'+h.n,l=lee('campo_'+(CAMPO.version||''),{});return l[k]||(CAMPO[s]||{})[h.n]||null}
 function pintaHoyo(){var d=dato();$('hn').textContent=h.n;$('par').value=d?d[0]:'';$('yds').value=d?d[1]:'';$('hnota').textContent=d?'':'Pon par y yardas de este hoyo. Quedan guardados en este teléfono.'}
 function alAire(){var p=+$('par').value,y=+$('yds').value;if(!p||!(y>0&&y<900)){avisa('Falta el par o las yardas del hoyo '+h.n+'.');return}
- var l=lee('campo',{});l[$('sal').value+'_'+h.n]=[p,y];pone('campo',l);$('hnota').textContent='';S.hoyo.hoyo=h.n;S.hoyo.par=p;S.hoyo.yardas=y;S.hoyo.salida=$('sal').value;S.hoyo.visible=true;manda('hoyo')}
+ var l=lee('campo_'+(CAMPO.version||''),{});l[$('sal').value+'_'+h.n]=[p,y];pone('campo_'+(CAMPO.version||''),l);$('hnota').textContent='';S.hoyo.hoyo=h.n;S.hoyo.par=p;S.hoyo.yardas=y;S.hoyo.salida=$('sal').value;S.hoyo.visible=true;manda('hoyo')}
 function mueve(d){h.n=(h.n-1+d+18)%18+1;pintaHoyo();if(dato()){var v=S.hoyo.visible;alAire();if(!v){S.hoyo.visible=false;pinta()}}}
 $('ant').onclick=function(){mueve(-1)};$('sig').onclick=function(){mueve(1)};$('sal').onchange=pintaHoyo;$('hai').onclick=alAire;
 
