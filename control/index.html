@@ -73,12 +73,12 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 </div></main>
 <nav id="nav" hidden><button data-t="matchplay">Match</button><button data-t="hoyo">Hoyo</button><button data-t="nombre">Nombre</button><button data-t="leaderboard">Líderes</button></nav>
 <div id="av" role="alert" hidden></div>
-<script src="../vivo.js?v=1"></script>
+<script src="../vivo.js?v=2"></script>
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},RUTA={nombre:'../',matchplay:'../matchplay/',mini:'../matchplay-mini/',hoyo:'../hoyo/',leaderboard:'../leaderboard/'},
- S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},cola={},enviando={},timers={},linea={},via=0,h={n:1},avT;
+ S={},base={},llave=null,tab='matchplay',hist=[],JUG=[],CAMPO={},cola={},enviando={},timers={},linea={},h={n:1},avT;
 function lee(k,d){try{var x=localStorage.getItem('pb_'+k);return x===null?d:JSON.parse(x)}catch(e){return d}}
 function pone(k,v){try{localStorage.setItem('pb_'+k,JSON.stringify(v))}catch(e){}}
 function copia(x){return JSON.parse(JSON.stringify(x))}
@@ -96,12 +96,9 @@ function estado(){var p=Object.keys(cola).length||Object.keys(enviando).length,o
 function manda(k){$('av').hidden=true;pinta();cola[k]=1;estado();clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},250)}
 function envia(k){if(enviando[k]){timers[k]=setTimeout(function(){envia(k)},200);return}
  var d=copia(S[k]);delete d.t;delete d.diseno;delete cola[k];enviando[k]=1;estado();
- VIVO.firma(k,d,llave).then(function(f){if(new Blob([f.cuerpo]).size>4000){avisa('La lista es muy larga. Quita algunos jugadores.');return}
-  var pide=function(u,o){var c=new AbortController(),tm=setTimeout(function(){c.abort()},6000);o.signal=c.signal;o.cache='no-store';return fetch(u,o).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error(r.status)},function(e){clearTimeout(tm);throw e})};
-  var A=function(){return pide(VIVO.url(k),{method:'POST',body:f.cuerpo})},B=function(){return pide(VIVO.url(k)+'/publish?message='+encodeURIComponent(f.cuerpo),{})};
-  /* dos vias de envio: recuerda la que funciono. El mismo mensaje repetido no hace dano. */
-  return (via?B:A)().catch(function(e){if(e.message==='429')throw e;return (via?A:B)().then(function(){via=via?0:1})}).then(function(){if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
- }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();var lim=String(e.message)==='429';avisa(lim?'Demasiados cambios seguidos. Reintento en unos segundos.':'No se pudo enviar. Sigo intentando. ('+(e.message||e.name)+')');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},lim?8000:3000)})}
+ VIVO.firma(k,d,llave).then(function(f){if(new Blob([f.cuerpo]).size>30000){avisa('La lista es muy larga. Quita algunos jugadores.');return}
+  return VIVO.manda(k,f.cuerpo).then(function(){if(!VIVO.ult[k]||VIVO.ult[k].t<f.x.t)VIVO.ult[k]=f.x})
+ }).then(function(){delete enviando[k];estado()},function(e){delete enviando[k];cola[k]=1;estado();avisa('No se pudo enviar ('+(e.message||e.name)+'). Sigo intentando.');clearTimeout(timers[k]);timers[k]=setTimeout(function(){envia(k)},2500)})}
 function llega(k){if(cola[k]||enviando[k]||!base[k])return;S[k]=VIVO.mezcla(k,base[k]);pinta()}
 
 /* pantalla */
