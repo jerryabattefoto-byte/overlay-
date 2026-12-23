@@ -1,13 +1,13 @@
 /* Cambios al instante. La pagina de control firma cada mensaje con una clave privada;
    aqui solo esta la clave publica, que sirve para comprobar la firma. */
 (function(){
-var SERV=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],TEMA='pb-c5233b4a557af162a7b3d74c',PUB={kty:'EC',crv:'P-256',x:'HQPww9MaW1uABWJOCR-NskaL3WTu57TdjSyq5PEXDvI',y:'YEL5knPJBFvPWkOz1YfRetUO_FfIoIZwK2pqj0GKkjg',ext:true},ALG={name:'ECDSA',namedCurve:'P-256'},FIR={name:'ECDSA',hash:'SHA-256'};
+var SERV=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io/mqtt'],TEMA='pb-c5233b4a557af162a7b3d74c',PUB={kty:'EC',crv:'P-256',x:'HQPww9MaW1uABWJOCR-NskaL3WTu57TdjSyq5PEXDvI',y:'YEL5knPJBFvPWkOz1YfRetUO_FfIoIZwK2pqj0GKkjg',ext:true},ALG={name:'ECDSA',namedCurve:'P-256'},FIR={name:'ECDSA',hash:'SHA-256'};
 var sub=window.crypto&&crypto.subtle,ult={},clave=null;
 function b2u(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function u2b(u){var s=atob(u.replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
 function publica(){return clave||(clave=sub.importKey('jwk',PUB,ALG,true,['verify']))}
 function txt(s){return new TextEncoder().encode(s)}
-/* Cliente MQTT minimo. Se conecta a dos servidores publicos a la vez: basta con que uno funcione.
+/* Cliente MQTT minimo. Se conecta a tres servidores publicos a la vez: basta con que uno funcione.
    El ultimo mensaje de cada overlay queda retenido en el servidor para quien entre despues. */
 var oyen={},est=[],cons=[],arr=false,mios={},esp={},num=1;
 function recibe(cuerpo){var o;try{o=JSON.parse(cuerpo)}catch(e){return}if(!o||typeof o.m!=='string'||typeof o.s!=='string'||!sub)return;
@@ -35,7 +35,7 @@ window.VIVO={PUB:PUB,b2u:b2u,ult:ult,
  mezcla:function(k,e){var l=ult[k],r={},i;for(i in e)r[i]=e[i];if(l&&l.t>(+e.t||0))for(i in l.d)if(i!=='diseno'&&i!=='t')r[i]=l.d[i];return r},
  escucha:function(k,fn,estado){(oyen[k]=oyen[k]||[]).push(fn);if(estado)est.push(estado);if(arr||!window.WebSocket)return;arr=true;
   setTimeout(function(){SERV.forEach(conecta)},0)},
- /* envia a los dos servidores y termina cuando el primero confirma */
+ /* envia a todos los servidores y termina cuando el primero confirma */
  manda:function(k,cuerpo){mios[k]=cuerpo;return new Promise(function(si,no){var v=cons.filter(function(c){return c.ok}),t=setTimeout(function(){no(new Error('sin respuesta'))},6000);
   if(!v.length){clearTimeout(t);no(new Error('sin conexión'));return}v.forEach(function(c){esp[pub(c,k,cuerpo)]=function(){clearTimeout(t);si()}})})},
  firma:function(k,d,llave){var t=Math.max(Date.now(),ult[k]?ult[k].t+1:0),m=JSON.stringify({k:k,t:t,d:d});
