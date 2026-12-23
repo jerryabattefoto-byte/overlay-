@@ -1,0 +1,42 @@
+{
+ "diseno": 1,
+ "visible": true,
+ "mostrar": 6,
+ "jugadores": [
+  {
+   "nombre": "Golfista Uno",
+   "score": -6,
+   "hoyo": "14"
+  },
+  {
+   "nombre": "Golfista Dos",
+   "score": -4,
+   "hoyo": "15"
+  },
+  {
+   "nombre": "Golfista Tres",
+   "score": -4,
+   "hoyo": "13"
+  },
+  {
+   "nombre": "Golfista Cuatro",
+   "score": -1,
+   "hoyo": "F"
+  },
+  {
+   "nombre": "Golfista Cinco",
+   "score": 0,
+   "hoyo": "16"
+  },
+  {
+   "nombre": "Golfista Seis",
+   "score": 2,
+   "hoyo": "14"
+  },
+  {
+   "nombre": "Golfista Siete",
+   "score": 3,
+   "hoyo": "12"
+  }
+ ]
+}
