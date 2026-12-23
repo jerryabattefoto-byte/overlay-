@@ -90,12 +90,15 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60p
 function celda(p,c,x,l,w){var d=document.createElement('div'),r=document.createElement('span');d.className='c '+c;if(l!==undefined){d.style.left=l+'px';d.style.width=w+'px'}r.className='r';r.textContent=x;d.appendChild(r);p.appendChild(d);return d}
 function suma(a,i,j){var t=0,n=0;a.slice(i,j).forEach(function(x){if(x!==null){t+=x;n++}});return n?t:'-'}
 var antes=[];
+/* total segun el leaderboard: par de los hoyos jugados + score. Asi coincide aunque falte el detalle de algun hoyo */
+function cuadro(e,G,P){var n=typeof e.hechos==='number'?e.hechos:G.filter(function(x){return x!==null}).length,o={n:n,m:[true,true],tot:0,jug:[0,0]},i,k;for(i=0;i<n;i++){k=((+e.ini||1)-1+i)%18;o.tot+=P[k];o.jug[k<9?0:1]++;if(G[k]===null)o.m[k<9?0:1]=false}o.tot+=+e.score||0;return o}
 function llena(e,an){var G=[],P=[],i,b,rel=0,hubo=false;for(i=0;i<18;i++){var g=(e.golpes||[])[i];G.push(typeof g==='number'&&g>0&&g<30?g:null);P.push(+(e.pares||[])[i]||4);if(G[i]!==null){rel+=G[i]-P[i];hubo=true}}
+ var Q=cuadro(e,G,P);if(typeof e.score==='number')rel=e.score;hubo=Q.n>0;
  ajusta($('nm').firstChild,e.nombre,64,960);ajusta($('t1').firstChild,[e.torneo,e.ronda].filter(hay).join(' · '),32,820);ajusta($('t2').firstChild,e.club,32,560);
  [0,1].forEach(function(m){var c=$('n'+m).firstChild,o=m*9;c.textContent='';celda(c,'ho et','Hoyo');celda(c,'pa et','Par');celda(c,'go et','Score');
   for(i=0;i<9;i++){var x=124+i*112,k=o+i,v=G[k],d=v===null?0:v-P[k];celda(c,'ho',k+1,x,112);celda(c,'pa',P[k],x,112);b=celda(c,'go'+(v===null?' vac':''),'',x,112);var q=b.firstChild;q.className='gp'+(v===null?'':d<-1?' b2':d<0?' b1':d===1?' g1':d===2?' g2':d>2?' g3':'')+(an&&antes[k]!==v?' va':'');q.textContent=v===null?'':v;if(!an)q.style.animationDelay=(.95+k*.07)+'s'}
-  celda(c,'ho su',m?'Vuelta':'Ida');celda(c,'pa su',suma(P,o,o+9));b=celda(c,'go su',suma(G,o,o+9));if(!an)b.firstChild.style.animationDelay=(1.65+m*.63)+'s'});
- var van=G.filter(function(x){return x!==null}).length;$('tt').firstChild.textContent=van===18?'Tarjeta final':van===1?'Va 1 hoyo':'Van '+van+' hoyos';
- $('l2').textContent=suma(G,0,18);$('l3').textContent=!hubo?'-':rel===0?'E':rel>0?'+'+rel:rel;$('l3').style.color=rel<0?'#FFB02E':'#fff';if(!an){$('l2').style.animationDelay='2.4s';$('l3').style.animationDelay='2.6s'}antes=G}
+  celda(c,'ho su',m?'Vuelta':'Ida');celda(c,'pa su',suma(P,o,o+9));b=celda(c,'go su',Q.m[m]?suma(G,o,o+9):'-');if(!an)b.firstChild.style.animationDelay=(1.65+m*.63)+'s'});
+ var van=Q.n;$('tt').firstChild.textContent=van===18?'Tarjeta final':van===1?'Va 1 hoyo':'Van '+van+' hoyos';
+ $('l2').textContent=hubo?Q.tot:'-';$('l3').textContent=!hubo?'-':rel===0?'E':rel>0?'+'+rel:rel;$('l3').style.color=rel<0?'#FFB02E':'#fff';if(!an){$('l2').style.animationDelay='2.4s';$('l3').style.animationDelay='2.6s'}antes=G}
 })();
 </script></body></html>

@@ -294,19 +294,28 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==und
 function paso(txt,sub,f,q){var d=el('div','st'),a=el('button','','−'),b=el('button','','+'),m=el('b','',txt);m.appendChild(el('small','',sub));a.setAttribute('aria-label','Bajar '+sub+' de '+q);b.setAttribute('aria-label','Subir '+sub+' de '+q);a.onclick=function(){f(-1)};b.onclick=function(){f(1)};d.appendChild(a);d.appendChild(m);d.appendChild(b);return d}
 var qt='',qT,ult={},RES=[['Birdie',-1,'na'],['Par',0,'bl'],['Bogey',1,''],['Doble bogey',2,''],['Triple bogey',3,'']];
 /* resultado del hoyo: suma al score y avanza el hoyo terminado; despues del 18 queda F */
-function anota(j,r){var u=ult[j.nombre],a={score:+j.score||0,hoyo:j.hoyo||'',r:j.r&&j.r.slice()},v=+j.hoyo||0;if(j.hoyo==='F'||(u&&Date.now()-u.t<450))return;j.r=tarj(j);j.r[(+(j.ini||1)-1+v)%18]=r[1];j.score=a.score+r[1];j.hoyo=v>=17?'F':String(v+1);ult[j.nombre]={t:Date.now(),a:a,r:r[0],s:j.score,h:j.hoyo};manda('leaderboard')}
+function anota(j,r){var u=ult[j.nombre],a={score:+j.score||0,hoyo:j.hoyo||'',r:j.r&&j.r.slice()},v=+j.hoyo||0;if(j.hoyo==='F'||(u&&Date.now()-u.t<450))return;j.r=tarj(j);j.r[(+(j.ini||1)-1+v)%18]=r[1];j.score=a.score+r[1];j.hoyo=v>=17?'F':String(v+1);ses[j.nombre]={h:Date.now(),t:Date.now(),uso:true,suyo:true,p:0};ult[j.nombre]={t:Date.now(),a:a,r:r[0],s:j.score,h:j.hoyo};manda('leaderboard')}
 function botones(j){var d=el('div','rs'),u=ult[j.nombre],b;RES.forEach(function(r){b=el('button',r[2],r[0]);b.setAttribute('aria-label',r[0]+' de '+j.nombre);b.disabled=j.hoyo==='F';if(b.disabled)b.style.opacity=.4;b.onclick=function(){anota(j,r)};d.appendChild(b)});b=el('button','tb','Tarjeta');b.setAttribute('aria-label','Tarjeta de '+j.nombre);b.onclick=function(){abreTj(j.nombre)};d.appendChild(b);
  if(u&&u.s===(+j.score||0)&&u.h===j.hoyo){b=el('button','un','Deshacer '+u.r.toLowerCase()+(u.h==='F'?' (terminó)':' del hoyo '+u.h));b.onclick=function(){j.score=u.a.score;j.hoyo=u.a.hoyo;if(u.a.r)j.r=u.a.r;else delete j.r;delete ult[j.nombre];manda('leaderboard')};d.appendChild(b)}return d}
+/* + y - : el score va al ultimo hoyo terminado; si se cambia el score y enseguida se avanza el hoyo, era del hoyo nuevo */
+var ses={};
+function pos(j,k){return(+(j.ini||1)-1+k)%18}
+function pasoHoyo(j,d){var a=hechos(j),v=Math.max(0,Math.min(19,(j.hoyo==='F'?19:+j.hoyo||0)+d)),n=Math.min(18,v),x=ses[j.nombre],i,p=0;j.r=tarj(j);delete ult[j.nombre];
+ if(n>a){if(x&&x.p&&(!a||Date.now()-x.t<15000)){p=x.p;if(a){i=pos(j,a-1);if(j.r[i]!==null)j.r[i]-=p}}j.r[pos(j,a)]=p;ses[j.nombre]={h:Date.now(),t:p?Date.now():0,uso:!!p,suyo:true,p:0}}
+ else if(n<a){i=pos(j,n);j.score=(+j.score||0)-(j.r[i]||0);j.r[i]=null;delete ses[j.nombre]}
+ j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')}
+function pasoScore(j,d){var a=hechos(j),x=ses[j.nombre]||(ses[j.nombre]={h:0,t:0,uso:true,suyo:false,p:0}),n=Date.now(),i;j.r=tarj(j);delete ult[j.nombre];
+ if(n-x.t>=15000){x.p=0;x.suyo=!x.uso&&n-x.h<120000}x.uso=true;x.t=n;if(a){i=pos(j,a-1);if(j.r[i]!==null)j.r[i]+=d}if(!a||!x.suyo)x.p+=d;j.score=(+j.score||0)+d;manda('leaderboard')}
 function lideres(){var T=S.tarjeta;$('tjs').hidden=!T.visible;$('tjn').textContent='Tarjeta de '+T.nombre+' al aire';if(tjJ)pintaTj();var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
  /* orden fijo: el de creacion. Solo el overlay ordena por score */
  J.forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
   var antes=J.filter(function(x){return(+x.score||0)<s}).length,igual=J.filter(function(x){return(+x.score||0)===s}).length>1,ps=el('span','ps'+(antes?'':' uno'),(igual?'T':'')+(antes+1));ps.setAttribute('aria-label','Posición '+ps.textContent);
   n.appendChild(ps);n.appendChild(el('b','',j.nombre));if(qt===j.nombre){q.textContent='¿Seguro?';q.className='na'}q.onclick=function(){clearTimeout(qT);if(qt===j.nombre){qt='';J.splice(J.indexOf(j),1);manda('leaderboard')}else{qt=j.nombre;qT=setTimeout(function(){qt='';lideres()},4000);lideres()}};n.appendChild(q);f.appendChild(n);
-  g.appendChild(paso(j.hoyo||'-','hoyo',function(d){var v=j.hoyo==='F'?19:+j.hoyo||0;v=Math.max(0,Math.min(19,v+d));j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')},j.nombre));
-  g.appendChild(paso(s?(s>0?'+'+s:String(s)):'E','score',function(d){j.score=s+d;manda('leaderboard')},j.nombre));f.appendChild(g);f.appendChild(botones(j));L.appendChild(f)})}
+  g.appendChild(paso(j.hoyo||'-','hoyo',function(d){pasoHoyo(j,d)},j.nombre));
+  g.appendChild(paso(s?(s>0?'+'+s:String(s)):'E','score',function(d){pasoScore(j,d)},j.nombre));f.appendChild(g);f.appendChild(botones(j));L.appendChild(f)})}
 $('agr').onclick=function(){var n=$('nj').value.trim(),J=S.leaderboard.jugadores;if(!n)return;if(J.some(function(j){return j.nombre.toLowerCase()===n.toLowerCase()})){avisa('Ese jugador ya está en la lista.');return}J.push({nombre:n,score:0,hoyo:''});$('nj').value='';manda('leaderboard')};
 $('mos').onchange=function(){S.leaderboard.mostrar=+$('mos').value;manda('leaderboard')};
-dos('res','Toca otra vez para resetear',function(){S.leaderboard.jugadores.forEach(function(j){j.score=0;j.hoyo='';delete j.r});ult={};manda('leaderboard')});
+dos('res','Toca otra vez para resetear',function(){S.leaderboard.jugadores.forEach(function(j){j.score=0;j.hoyo='';delete j.r});ult={};ses={};manda('leaderboard')});
 dos('vac','Toca otra vez para borrar todo',function(){S.leaderboard.jugadores=[];manda('leaderboard')});
 
 /* tarjeta de 18 hoyos: j.r guarda el resultado de cada hoyo respecto al par */
@@ -318,25 +327,32 @@ function cuenta(j){var a=tarj(j).filter(function(x){return x!==null});return{n:a
 function hechos(j){return j.hoyo==='F'?18:+j.hoyo||0}
 function cuadra(j){var c=cuenta(j);return c.n===hechos(j)&&c.s===(+j.score||0)}
 function signo(x){return x===0?'E':x>0?'+'+x:String(x)}
-function datosTj(j){var p=[],i;for(i=1;i<=18;i++)p.push(parH(i));return{golpes:tarj(j).map(function(x,i){return x===null?null:Math.max(1,p[i]+x)}),pares:p}}
+function datosTj(j){var p=[],i;for(i=1;i<=18;i++)p.push(parH(i));return{golpes:tarj(j).map(function(x,i){return x===null?null:Math.max(1,p[i]+x)}),pares:p,score:+j.score||0,hechos:hechos(j),ini:+j.ini||1}}
+function huella(d){return JSON.stringify([d.golpes,d.pares,d.score,d.hechos,d.ini])}
+function pasa(d){for(var k in d)S.tarjeta[k]=d[k]}
+function faltan(j){var t=tarj(j),o=[],i;for(i=0;i<hechos(j);i++)if(t[pos(j,i)]===null)o.push(pos(j,i)+1);return o}
 /* si la tarjeta esta al aire, sigue los cambios del jugador */
-function sigueTj(){var T=S.tarjeta,j,d;if(!T||!T.visible)return;j=S.leaderboard.jugadores.filter(function(x){return x.nombre===T.nombre})[0];if(!j)return;d=datosTj(j);if(JSON.stringify([d.golpes,d.pares])!==JSON.stringify([T.golpes,T.pares])){T.golpes=d.golpes;T.pares=d.pares;manda('tarjeta')}}
+function sigueTj(){var T=S.tarjeta,j,d;if(!T||!T.visible)return;j=S.leaderboard.jugadores.filter(function(x){return x.nombre===T.nombre})[0];if(!j)return;d=datosTj(j);if(huella(d)!==huella(T)){pasa(d);manda('tarjeta')}}
 function abreTj(n){tjJ=n;var j=jTj(),t=tarj(j),i=(j.ini||1)-1,k;tjH=i;for(k=0;k<18;k++)if(t[(i+k)%18]===null){tjH=(i+k)%18;break}$('tj').hidden=false;$('tj').scrollTop=0;pintaTj()}
 function cierraTj(){tjJ='';$('tj').hidden=true}
 function pintaTj(){var j=jTj(),t,d,c,al;if(!j){cierraTj();return}t=tarj(j);d=datosTj(j);c=cuenta(j);al=S.tarjeta.visible&&S.tarjeta.nombre===j.nombre;$('tjt').textContent=j.nombre;
  [0,1].forEach(function(m){var g=$('tg'+m);g.textContent='';for(var i=m*9;i<m*9+9;i++)(function(i){var b=el('button',t[i]===null?'':t[i]<0?'bj':t[i]>0?'so':'');b.appendChild(el('small','',i+1));b.appendChild(el('small','','P'+d.pares[i]));b.appendChild(el('b','',d.golpes[i]===null?'-':d.golpes[i]));b.setAttribute('aria-label','Hoyo '+(i+1)+', par '+d.pares[i]+', '+(d.golpes[i]===null?'sin score':d.golpes[i]+' golpes'));b.setAttribute('aria-pressed',i===tjH);b.onclick=function(){tjH=i;pintaTj()};g.appendChild(b)})(i)});
  function su(a,b){var x=d.golpes.slice(a,b).filter(function(v){return v!==null});return x.length?x.reduce(function(p,q){return p+q},0):'-'}
- $('tjs1').textContent='Ida '+su(0,9)+' · Vuelta '+su(9,18)+' · Total '+su(0,18)+(c.n?' ('+signo(c.s)+')':'');$('tjh').textContent='Hoyo '+(tjH+1)+' · par '+d.pares[tjH];
- $('tjd').hidden=!c.n||cuadra(j);$('tjm').textContent='La tarjeta tiene '+c.n+(c.n===1?' hoyo':' hoyos')+' y va '+signo(c.s)+'. El leaderboard dice '+hechos(j)+' hoyos y '+signo(+j.score||0)+'.';
- $('tji').value=String(j.ini||1);$('tjo').textContent=al?'Quitar tarjeta del aire':'Mostrar tarjeta al aire';$('tjo').className=(al?'bl':'na')+' w mt';$('tjo').disabled=!al&&!c.n;$('tjo').style.opacity=!al&&!c.n?.45:1}
-function escribe(v,sigue){var j=jTj(),ok,c;if(!j)return;ok=cuadra(j);j.r=tarj(j);j.r[tjH]=v;if(ok){c=cuenta(j);j.score=c.s;j.hoyo=c.n===18?'F':c.n?String(c.n):''}delete ult[j.nombre];if(sigue)tjH=(tjH+1)%18;manda('leaderboard');pintaTj()}
+ $('tjs1').textContent='Ida '+su(0,9)+' · Vuelta '+su(9,18)+' · '+(hechos(j)===1?'Va 1 hoyo':'Van '+hechos(j)+' hoyos')+' · '+signo(+j.score||0);$('tjh').textContent='Hoyo '+(tjH+1)+' · par '+d.pares[tjH];
+ var fa=faltan(j);$('tjd').hidden=cuadra(j);$('tjp').hidden=!!fa.length;$('tjm').textContent=fa.length?'Falta el detalle de '+(fa.length===1?'este hoyo: ':'estos hoyos: ')+fa.join(', ')+'. En pantalla salen vacíos, pero el total sí coincide con el leaderboard.':'La tarjeta suma '+signo(c.s)+' y el leaderboard dice '+signo(+j.score||0)+'.';
+ $('tji').value=String(j.ini||1);$('tjo').textContent=al?'Quitar tarjeta del aire':'Mostrar tarjeta al aire';$('tjo').className=(al?'bl':'na')+' w mt';$('tjo').disabled=!al&&!hechos(j);$('tjo').style.opacity=!al&&!hechos(j)?.45:1}
+function escribe(v,sigue){var j=jTj(),a,o,igual,w,k;if(!j)return;a=hechos(j);o=(tjH-(+(j.ini||1)-1)+18)%18;igual=cuenta(j).s===(+j.score||0);j.r=tarj(j);w=j.r[tjH];j.r[tjH]=v;delete ult[j.nombre];delete ses[j.nombre];
+ if(v!==null&&o>=a){j.score=(+j.score||0)+v;j.hoyo=o===17?'F':String(o+1)}
+ else if(v===null&&w!==null&&o===a-1){j.score=(+j.score||0)-w;k=a-1;j.hoyo=k?String(k):''}
+ else if(v!==null&&w!==null)j.score=(+j.score||0)+v-w;else if(v!==null&&igual)j.score=cuenta(j).s;
+ if(sigue)tjH=(tjH+1)%18;manda('leaderboard');pintaTj()}
 [['Eagle',-2,''],['Birdie',-1,'na'],['Par',0,'bl'],['Bogey',1,''],['Doble bogey',2,''],['Triple bogey',3,'']].forEach(function(x){var b=el('button',x[2],x[0]);b.onclick=function(){escribe(x[1],true)};$('tjr').appendChild(b)});
 [['− 1 golpe',-1],['+ 1 golpe',1],['Borrar hoyo',null]].forEach(function(x){var b=el('button','',x[0]);b.onclick=function(){if(x[1]===null){escribe(null);return}var v=tarj(jTj())[tjH];v=v===null?(x[1]<0?-1:1):v+x[1];escribe(Math.max(1-parH(tjH+1),Math.min(12,v)))};$('tjr').appendChild(b)});
 $('tjp').onclick=function(){var j=jTj(),c=cuenta(j);j.score=c.s;j.hoyo=c.n===18?'F':String(c.n);manda('leaderboard');pintaTj()};
 $('tji').onchange=function(){jTj().ini=+$('tji').value;manda('leaderboard')};$('tjx').onclick=cierraTj;
 function quitaTj(){var T=S.tarjeta,o=T.oculta||[];T.visible=false;T.oculta=[];manda('tarjeta');setTimeout(function(){if(S.tarjeta.visible)return;o.forEach(function(k){if(S[k]&&!S[k].visible){S[k].visible=true;manda(k)}})},500)}
 $('tjq').onclick=quitaTj;
-$('tjo').onclick=function(){var j=jTj(),T=S.tarjeta,d;if(T.visible&&T.nombre===j.nombre){quitaTj();return}d=datosTj(j);if(!T.visible){T.oculta=['leaderboard','matchplay','tiro'].filter(function(k){return S[k].visible});T.oculta.forEach(function(k){S[k].visible=false;manda(k)})}T.nombre=j.nombre;T.golpes=d.golpes;T.pares=d.pares;T.visible=true;manda('tarjeta')};
+$('tjo').onclick=function(){var j=jTj(),T=S.tarjeta,d;if(T.visible&&T.nombre===j.nombre){quitaTj();return}d=datosTj(j);if(!T.visible){T.oculta=['leaderboard','matchplay','tiro'].filter(function(k){return S[k].visible});T.oculta.forEach(function(k){S[k].visible=false;manda(k)})}T.nombre=j.nombre;pasa(d);T.visible=true;manda('tarjeta')};
 
 /* inicio */
 function json(u,d){return fetch(u+'?_='+Date.now()).then(function(r){return r.ok?r.json():d}).catch(function(){return d})}
@@ -351,7 +367,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('matchplay')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261223160700',nvV='';
+var VER='20261223161748',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
