@@ -117,6 +117,7 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 </div></div>
 <nav id="nav" hidden><button data-t="matchplay">Match</button><button data-t="hoyo">Hoyo</button><button data-t="tiro">Tiro</button><button data-t="nombre">Nombre</button><button data-t="leaderboard">Líderes</button></nav>
 <div id="av" role="alert" hidden></div>
+<button id="nv" class="na" hidden style="position:fixed;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:30;min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.6)">Hay una versión nueva. Toca para actualizar</button>
 <script src="../vivo.js?v=4"></script>
 <script src="../mapa.js?v=1"></script>
 <script src="../foto.js?v=1"></script>
@@ -253,10 +254,10 @@ function tomaTiro(){var e=eTiro();if(e!==S.tiro)S.tiro=e;return e}
 /* un toque marca; un dedo sobre la bola la mueve; un dedo en otro lado mueve el mapa; dos dedos acercan */
 function par(){var i=Object.keys(dd),a=dd[i[0]],b=dd[i[1]];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))}}
 function marca(){return tr.modo==='bandera'?(MAPA.punto(eTiro().bandera)||mapa.bandera):tr.p}
-function pone(p){if(tr.modo==='bandera')tomaTiro().bandera=p;else tr.p=p}
+function situa(p){if(tr.modo==='bandera')tomaTiro().bandera=p;else tr.p=p}
 function empieza(ev){var m=marca(),k=$('map').getScreenCTM().a,q=enMapa(ev.clientX,ev.clientY);gz={x:ev.clientX,y:ev.clientY,m:q,mov:false,dos:false,ini:m,agarra:!!m&&Math.hypot(m[0]-q[0],m[1]-q[1])*k<38}}
 $('mz').addEventListener('pointerdown',function(ev){if(!mapa||ev.target.closest('button')||Object.keys(dd).length>1)return;ev.preventDefault();dd[ev.pointerId]=[ev.clientX,ev.clientY];try{$('mz').setPointerCapture(ev.pointerId)}catch(z){}
- if(Object.keys(dd).length===1)empieza(ev);else{if(gz.agarra&&gz.mov)pone(gz.ini);gz.dos=true;var p=par();gz.d=p.d;gz.s=zo.s;gz.m=enMapa(p.x,p.y);pintaTiro()}});
+ if(Object.keys(dd).length===1)empieza(ev);else{if(gz.agarra&&gz.mov)situa(gz.ini);gz.dos=true;var p=par();gz.d=p.d;gz.s=zo.s;gz.m=enMapa(p.x,p.y);pintaTiro()}});
 $('mz').addEventListener('pointermove',function(ev){if(!dd[ev.pointerId]||!gz)return;dd[ev.pointerId]=[ev.clientX,ev.clientY];var p,q;
  if(Object.keys(dd).length===2){p=par();lleva(gz.m,p.x,p.y,gz.s*p.d/gz.d);pintaTiro();return}
  if(!gz.mov&&Math.hypot(ev.clientX-gz.x,ev.clientY-gz.y)<9)return;gz.mov=true;
@@ -308,7 +309,14 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ['fotoA','fotoB'].forEach(function(k){VIVO.escucha(k,pintaJug)});abreLista(function(){pintaJug();setTimeout(repone,6000)});
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('matchplay')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
+/* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
+var VER='20261223160017',nvV='';
+function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
+function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
+function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
+$('nv').onclick=function(){if(Object.keys(cola).length||Object.keys(enviando).some(function(k){return enviando[k]})){avisa('Espera un segundo, estoy enviando un cambio.');return}salta(nvV)};
+document.addEventListener('visibilitychange',revisa);setInterval(revisa,120000);
 if(!window.VIVO||!window.crypto||!crypto.subtle){avisa('Este navegador no puede usar el control. Ábrelo en Safari o Chrome actualizado.')}
-else entra(location.hash.indexOf('#k=')===0?location.hash:lee('clave','')).then(function(ok){if(ok)inicia();else pantalla(false)});
+else nueva().then(function(v){if(v&&salta(v))return;entra(location.hash.indexOf('#k=')===0?location.hash:lee('clave','')).then(function(ok){if(ok)inicia();else pantalla(false)})});
 })();
 </script></body></html>
