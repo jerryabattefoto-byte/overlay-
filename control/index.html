@@ -35,6 +35,7 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 .st{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}.st b{font:800 28px BC,sans-serif}.st small{display:block;font:500 12px system-ui;color:#b9bdc2}.fi button{min-height:44px;padding:0 10px}.fi .st button{font-size:26px;min-height:50px}
 #av{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:532px;margin:auto;background:#fff;color:#141517;border-radius:10px;padding:12px 14px;font-weight:600;z-index:10}
 .nota{font-size:14px;color:#b9bdc2;margin:8px 0 0}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 20px;align-items:start}
+.rs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.rs button{grid-column:span 2;padding:0 4px;min-height:54px}.rs button:nth-child(n+4){grid-column:span 3}.rs .un{grid-column:1/-1!important;min-height:44px;background:none;border:1px solid #4b5057}
 #lis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 12px}
 /* iPad vertical */
 @media(min-width:700px){main{max-width:980px;padding-left:22px;padding-right:22px}h1{font-size:36px}#con{font-size:16px}
@@ -278,14 +279,18 @@ $('nai').onclick=function(){var n=$('nom').value.trim(),c=$('car').value.trim();
 /* lideres */
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function paso(txt,sub,f,q){var d=el('div','st'),a=el('button','','−'),b=el('button','','+'),m=el('b','',txt);m.appendChild(el('small','',sub));a.setAttribute('aria-label','Bajar '+sub+' de '+q);b.setAttribute('aria-label','Subir '+sub+' de '+q);a.onclick=function(){f(-1)};b.onclick=function(){f(1)};d.appendChild(a);d.appendChild(m);d.appendChild(b);return d}
-var qt='',qT;
+var qt='',qT,ult={},RES=[['Birdie',-1,'na'],['Par',0,'bl'],['Bogey',1,''],['Doble bogey',2,''],['Triple bogey',3,'']];
+/* resultado del hoyo: suma al score y avanza el hoyo terminado; despues del 18 queda F */
+function anota(j,r){var u=ult[j.nombre],a={score:+j.score||0,hoyo:j.hoyo||''},v=+j.hoyo||0;if(j.hoyo==='F'||(u&&Date.now()-u.t<450))return;j.score=a.score+r[1];j.hoyo=v>=17?'F':String(v+1);ult[j.nombre]={t:Date.now(),a:a,r:r[0],s:j.score,h:j.hoyo};manda('leaderboard')}
+function botones(j){var d=el('div','rs'),u=ult[j.nombre],b;RES.forEach(function(r){b=el('button',r[2],r[0]);b.setAttribute('aria-label',r[0]+' de '+j.nombre);b.disabled=j.hoyo==='F';if(b.disabled)b.style.opacity=.4;b.onclick=function(){anota(j,r)};d.appendChild(b)});
+ if(u&&u.s===(+j.score||0)&&u.h===j.hoyo){b=el('button','un','Deshacer '+u.r.toLowerCase()+(u.h==='F'?' (terminó)':' del hoyo '+u.h));b.onclick=function(){j.score=u.a.score;j.hoyo=u.a.hoyo;delete ult[j.nombre];manda('leaderboard')};d.appendChild(b)}return d}
 function lideres(){var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
  /* orden fijo: el de creacion. Solo el overlay ordena por score */
  J.forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
   var antes=J.filter(function(x){return(+x.score||0)<s}).length,igual=J.filter(function(x){return(+x.score||0)===s}).length>1,ps=el('span','ps'+(antes?'':' uno'),(igual?'T':'')+(antes+1));ps.setAttribute('aria-label','Posición '+ps.textContent);
   n.appendChild(ps);n.appendChild(el('b','',j.nombre));if(qt===j.nombre){q.textContent='¿Seguro?';q.className='na'}q.onclick=function(){clearTimeout(qT);if(qt===j.nombre){qt='';J.splice(J.indexOf(j),1);manda('leaderboard')}else{qt=j.nombre;qT=setTimeout(function(){qt='';lideres()},4000);lideres()}};n.appendChild(q);f.appendChild(n);
   g.appendChild(paso(j.hoyo||'-','hoyo',function(d){var v=j.hoyo==='F'?19:+j.hoyo||0;v=Math.max(0,Math.min(19,v+d));j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')},j.nombre));
-  g.appendChild(paso(s?(s>0?'+'+s:String(s)):'E','score',function(d){j.score=s+d;manda('leaderboard')},j.nombre));f.appendChild(g);L.appendChild(f)})}
+  g.appendChild(paso(s?(s>0?'+'+s:String(s)):'E','score',function(d){j.score=s+d;manda('leaderboard')},j.nombre));f.appendChild(g);f.appendChild(botones(j));L.appendChild(f)})}
 $('agr').onclick=function(){var n=$('nj').value.trim(),J=S.leaderboard.jugadores;if(!n)return;if(J.some(function(j){return j.nombre.toLowerCase()===n.toLowerCase()})){avisa('Ese jugador ya está en la lista.');return}J.push({nombre:n,score:0,hoyo:''});$('nj').value='';manda('leaderboard')};
 $('mos').onchange=function(){S.leaderboard.mostrar=+$('mos').value;manda('leaderboard')};
 dos('res','Toca otra vez para resetear',function(){S.leaderboard.jugadores.forEach(function(j){j.score=0;j.hoyo=''});manda('leaderboard')});
