@@ -39,6 +39,7 @@ label{display:block;font-size:14px;color:#c9ccd0;margin:12px 0 5px}
 .tg .bj{background:#D3151C}.tg .bj small{color:#fff}.tg .so{background:#565b62}.tg .so small{color:#fff}.tg [aria-pressed=true]{outline:3px solid #FFA300;outline-offset:1px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.g3 button{padding:0 4px;min-height:54px}.tot{font-size:18px;font-weight:700;margin:12px 0 0}
 .rs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.rs button{grid-column:span 2;padding:0 4px;min-height:54px}.rs .tb{background:none;border:1px solid #FFA300;color:#FFB733}.rs .un{grid-column:1/-1!important;min-height:44px;background:none;border:1px solid #4b5057}
+#lja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 12px}#lja .n small{margin-left:8px;opacity:.7}#lev>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;min-height:60px}#lev small{display:block;font-weight:500;opacity:.75;margin-top:2px}#lfu button{min-height:52px}.sc1{font:800 30px/1 BC,sans-serif;font-style:italic;margin-left:auto;padding:0 8px}
 #lis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 12px}
 /* iPad vertical */
 @media(min-width:700px){main{max-width:980px;padding-left:22px;padding-right:22px}h1{font-size:36px}#con{font-size:16px}
@@ -103,11 +104,13 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 <section id="s-leaderboard" hidden>
 <div class="sw"><span>Leaderboard</span><button data-v="leaderboard"></button></div>
 <div class="sw" id="tjs" hidden><span id="tjn"></span><button class="na" id="tjq">Quitar</button></div>
-<div id="lis"></div>
+<div class="seg mt" id="lfu"><button data-fu="manual">Manual</button><button data-fu="app">Pal-Berdy Score</button></div>
+<div id="lapp" hidden><div id="lev"></div><p class="nota" id="lno"></p><div id="lja"></div></div>
+<div id="lis"></div><div id="lman">
 <h2>Agregar jugador</h2><div class="g2"><input id="nj" maxlength="32" autocomplete="off" aria-label="Nombre del jugador"><button class="na" id="agr">Agregar</button></div>
-<label for="mos">Jugadores en pantalla</label><select id="mos"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
-<button class="w mt" id="res">Resetear todos los scores</button>
-<button class="w mt" id="vac">Borrar toda la lista</button>
+</div><label for="mos">Jugadores en pantalla</label><select id="mos"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<div id="lman2"><button class="w mt" id="res">Resetear todos los scores</button>
+<button class="w mt" id="vac">Borrar toda la lista</button></div>
 </section>
 </div></main>
 <div id="ed" role="dialog" aria-label="Cambiar jugador" hidden><div>
@@ -133,6 +136,7 @@ nav{justify-content:center;gap:8px}nav button{max-width:170px;min-height:60px;fo
 <script src="../vivo.js?v=4"></script>
 <script src="../mapa.js?v=1"></script>
 <script src="../foto.js?v=1"></script>
+<script src="../pbscore.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -169,7 +173,7 @@ function pinta(){if(!S.matchplay)return;var m=S.matchplay;
 function llenaMatch(){var m=S.matchplay;campo('tor',m.torneo);campo('ron',m.ronda);pintaJug()}
 function llenaNombre(){campo('nom',S.nombre.nombre);campo('car',S.nombre.cargo)}
 function ve(t){tab=t;todos('nav button',function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===t)});['matchplay','hoyo','tiro','nombre','leaderboard'].forEach(function(x){$('s-'+x).hidden=x!==t});
- var f=document.createElement('iframe');f.src=RUTA[t]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();scrollTo(0,0)}
+ var f=document.createElement('iframe');f.src=RUTA[t]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();if(t==='leaderboard')lideres();scrollTo(0,0)}
 todos('nav button',function(b){b.onclick=function(){ve(b.getAttribute('data-t'))}});
 todos('[data-v]',function(b){b.onclick=function(){var k=b.getAttribute('data-v');S[k].visible=!S[k].visible;manda(k)}});
 
@@ -306,7 +310,7 @@ function pasoHoyo(j,d){var a=hechos(j),v=Math.max(0,Math.min(19,(j.hoyo==='F'?19
  j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')}
 function pasoScore(j,d){var a=hechos(j),x=ses[j.nombre]||(ses[j.nombre]={h:0,t:0,uso:true,suyo:false,p:0}),n=Date.now(),i;j.r=tarj(j);delete ult[j.nombre];
  if(n-x.t>=15000){x.p=0;x.suyo=!x.uso&&n-x.h<120000}x.uso=true;x.t=n;if(a){i=pos(j,a-1);if(j.r[i]!==null)j.r[i]+=d}if(!a||!x.suyo)x.p+=d;j.score=(+j.score||0)+d;manda('leaderboard')}
-function lideres(){var T=S.tarjeta;$('tjs').hidden=!T.visible;$('tjn').textContent='Tarjeta de '+T.nombre+' al aire';if(tjJ)pintaTj();var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
+function lideres(){var T=S.tarjeta;$('tjs').hidden=!T.visible;$('tjn').textContent='Tarjeta de '+T.nombre+' al aire';if(tjJ)pintaTj();pintaApp();var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
  /* orden fijo: el de creacion. Solo el overlay ordena por score */
  J.forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
   var antes=J.filter(function(x){return(+x.score||0)<s}).length,igual=J.filter(function(x){return(+x.score||0)===s}).length>1,ps=el('span','ps'+(antes?'':' uno'),(igual?'T':'')+(antes+1));ps.setAttribute('aria-label','Posición '+ps.textContent);
@@ -332,10 +336,10 @@ function huella(d){return JSON.stringify([d.golpes,d.pares,d.score,d.hechos,d.in
 function pasa(d){for(var k in d)S.tarjeta[k]=d[k]}
 function faltan(j){var t=tarj(j),o=[],i;for(i=0;i<hechos(j);i++)if(t[pos(j,i)]===null)o.push(pos(j,i)+1);return o}
 /* si la tarjeta esta al aire, sigue los cambios del jugador */
-function sigueTj(){var T=S.tarjeta,j,d;if(!T||!T.visible)return;j=S.leaderboard.jugadores.filter(function(x){return x.nombre===T.nombre})[0];if(!j)return;d=datosTj(j);if(huella(d)!==huella(T)){pasa(d);manda('tarjeta')}}
+function sigueTj(){var T=S.tarjeta,j,d;if(!T||!T.visible||T.modo==='app')return;j=S.leaderboard.jugadores.filter(function(x){return x.nombre===T.nombre})[0];if(!j)return;d=datosTj(j);if(huella(d)!==huella(T)){pasa(d);manda('tarjeta')}}
 function abreTj(n){tjJ=n;var j=jTj(),t=tarj(j),i=(j.ini||1)-1,k;tjH=i;for(k=0;k<18;k++)if(t[(i+k)%18]===null){tjH=(i+k)%18;break}$('tj').hidden=false;$('tj').scrollTop=0;pintaTj()}
 function cierraTj(){tjJ='';$('tj').hidden=true}
-function pintaTj(){var j=jTj(),t,d,c,al;if(!j){cierraTj();return}t=tarj(j);d=datosTj(j);c=cuenta(j);al=S.tarjeta.visible&&S.tarjeta.nombre===j.nombre;$('tjt').textContent=j.nombre;
+function pintaTj(){var j=jTj(),t,d,c,al;if(!j){cierraTj();return}t=tarj(j);d=datosTj(j);c=cuenta(j);al=S.tarjeta.visible&&S.tarjeta.modo!=='app'&&S.tarjeta.nombre===j.nombre;$('tjt').textContent=j.nombre;
  [0,1].forEach(function(m){var g=$('tg'+m);g.textContent='';for(var i=m*9;i<m*9+9;i++)(function(i){var b=el('button',t[i]===null?'':t[i]<0?'bj':t[i]>0?'so':'');b.appendChild(el('small','',i+1));b.appendChild(el('small','','P'+d.pares[i]));b.appendChild(el('b','',d.golpes[i]===null?'-':d.golpes[i]));b.setAttribute('aria-label','Hoyo '+(i+1)+', par '+d.pares[i]+', '+(d.golpes[i]===null?'sin score':d.golpes[i]+' golpes'));b.setAttribute('aria-pressed',i===tjH);b.onclick=function(){tjH=i;pintaTj()};g.appendChild(b)})(i)});
  function su(a,b){var x=d.golpes.slice(a,b).filter(function(v){return v!==null});return x.length?x.reduce(function(p,q){return p+q},0):'-'}
  $('tjs1').textContent='Ida '+su(0,9)+' · Vuelta '+su(9,18)+' · '+(hechos(j)===1?'Va 1 hoyo':'Van '+hechos(j)+' hoyos')+' · '+signo(+j.score||0);$('tjh').textContent='Hoyo '+(tjH+1)+' · par '+d.pares[tjH];
@@ -352,7 +356,27 @@ $('tjp').onclick=function(){var j=jTj(),c=cuenta(j);j.score=c.s;j.hoyo=c.n===18?
 $('tji').onchange=function(){jTj().ini=+$('tji').value;manda('leaderboard')};$('tjx').onclick=cierraTj;
 function quitaTj(){var T=S.tarjeta,o=T.oculta||[];T.visible=false;T.oculta=[];manda('tarjeta');setTimeout(function(){if(S.tarjeta.visible)return;o.forEach(function(k){if(S[k]&&!S[k].visible){S[k].visible=true;manda(k)}})},500)}
 $('tjq').onclick=quitaTj;
-$('tjo').onclick=function(){var j=jTj(),T=S.tarjeta,d;if(T.visible&&T.nombre===j.nombre){quitaTj();return}d=datosTj(j);if(!T.visible){T.oculta=['leaderboard','matchplay','tiro'].filter(function(k){return S[k].visible});T.oculta.forEach(function(k){S[k].visible=false;manda(k)})}T.nombre=j.nombre;pasa(d);T.visible=true;manda('tarjeta')};
+$('tjo').onclick=function(){var j=jTj(),T=S.tarjeta,d;if(T.visible&&T.modo!=='app'&&T.nombre===j.nombre){quitaTj();return}d=datosTj(j);despeja();T.modo='manual';T.nombre=j.nombre;pasa(d);T.visible=true;manda('tarjeta')};
+
+/* leaderboard desde la app Pal-Berdy Score: solo lectura */
+var apL=null,apF='',apX=null,apE=null,apT=0;
+function fHoy(d){var x=new Date(Date.now()-(d||0)*864e5);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+function fTx(f){return f===fHoy()?'hoy':f===fHoy(1)?'ayer':+f.slice(8)+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+f.slice(5,7)-1]}
+function esApp(){return S.leaderboard.modo==='app'}
+function eventos(){if(Date.now()-apT<15000)return;apT=Date.now();PBS.lee('startAt="'+fHoy(10)+'"',function(l){if(!l){if(!apE)$('lno').textContent='No pude leer Pal-Berdy Score. Reintento.';return}var o={};l.forEach(function(r){var k=[r.t,r.f,r.mod].join('|');(o[k]=o[k]||{t:r.t,f:r.f,mod:r.mod,c:0,n:{}}).n[r.k]=1;o[k].c=Math.max(o[k].c,r.c)});apE=Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.c-a.c});pintaApp()})}
+function sigueApp(){var a=esApp()&&S.leaderboard.app;if(a&&a.f&&apF!==a.f){if(apX)apX();apF=a.f;apL=null;apX=PBS.sigue(a.f,function(l){apL=l;pintaApp()})}else if((!a||!a.f)&&apX){apX();apX=null;apF='';apL=null}}
+function pintaApp(){var m=esApp(),a=S.leaderboard.app,E=$('lev'),L=$('lja'),l,al=S.tarjeta;todos('[data-fu]',function(b){b.setAttribute('aria-pressed',b.getAttribute('data-fu')===(m?'app':'manual'))});$('lapp').hidden=!m;$('lis').hidden=$('lman').hidden=$('lman2').hidden=m;sigueApp();if(!m||tab!=='leaderboard')return;eventos();E.textContent='';L.textContent='';
+ if(!a||!a.f){E.appendChild(el('h2','','¿Qué quieres transmitir?'));(apE||[]).forEach(function(x){var b=el('button'),s=el('span','',PBS.torneo(x.t)),n=Object.keys(x.n).length;s.appendChild(el('small','',fTx(x.f)+(x.mod==='scramble'?', scramble':'')));b.appendChild(s);b.appendChild(el('span','',n+(n===1?' jugador':' jugadores')));b.onclick=function(){S.leaderboard.app={t:x.t,f:x.f,mod:x.mod,n:PBS.torneo(x.t),si:[],no:[]};manda('leaderboard')};E.appendChild(b)});
+  $('lno').textContent=!apE?'Buscando rondas...':apE.length?'Los scores llegan solos desde la app.':'No hay rondas públicas en los últimos 10 días. Cuando alguien empiece una en Pal-Berdy Score, aparece aquí.';return}
+ var c=el('div','sw'),t=el('span','',PBS.torneo(a.t,a.n)+', '+fTx(a.f)),q=el('button','','Cambiar');q.onclick=function(){delete S.leaderboard.app;S.leaderboard.app=null;apT=0;manda('leaderboard')};c.appendChild(t);c.appendChild(q);E.appendChild(c);
+ if(!apL){$('lno').textContent='Leyendo scores...';return}l=PBS.deEvento(apL,a);$('lno').textContent=!l.length?'Nadie ha empezado todavía.':a.t==='libre'?'Aquí sale cualquiera que juegue una ronda pública. Toca Oculto para poner al aire a quien quieras.':'Salen todos. Toca Al aire para ocultar a alguien.';
+ l.forEach(function(r){var f=el('div','fi'),n=el('div','n'),g=el('div','g2 mt'),v=PBS.visto(r,a),b=el('button',v?'on1':'',!r.hechos?'Por empezar':v?'Al aire':'Oculto'),k=el('button','',''),s=el('span','sc1',r.hechos?signo(r.score):'-'),ta=al.visible&&al.modo==='app'&&al.app&&al.app.k===r.k&&al.app.f===r.f,nm=el('b','',r.nombre);
+  nm.appendChild(el('small','',r.fin?' Terminó':r.hechos?' '+r.hechos+(r.hechos===1?' hoyo':' hoyos'):''));n.appendChild(nm);n.appendChild(s);f.appendChild(n);b.disabled=!r.hechos;if(v&&r.hechos)b.style.cssText='background:#46c46e;color:#141517';b.setAttribute('aria-pressed',v);b.onclick=function(){var w=a.t==='libre'?'si':'no',z=a[w]=a[w]||[],i=z.indexOf(r.k);if(i<0)z.push(r.k);else z.splice(i,1);manda('leaderboard')};
+  k.textContent=ta?'Quitar tarjeta':'Tarjeta al aire';if(ta)k.className='na';k.disabled=!r.hechos;if(!r.hechos)k.style.opacity=.4;k.onclick=function(){if(ta){quitaTj();return}despeja();al.modo='app';al.app={t:r.t,f:r.f,mod:r.mod,k:r.k,n:a.n};al.nombre=r.nombre;al.visible=true;manda('tarjeta')};g.appendChild(b);g.appendChild(k);f.appendChild(g);L.appendChild(f)})}
+todos('[data-fu]',function(b){b.onclick=function(){S.leaderboard.modo=b.getAttribute('data-fu');apT=0;manda('leaderboard')}});
+setInterval(function(){if(tab==='leaderboard'&&esApp()&&(!S.leaderboard.app||!S.leaderboard.app.f))eventos()},20000);
+/* antes de poner una tarjeta al aire, quita lo que taparia */
+function despeja(){var T=S.tarjeta;if(T.visible)return;T.oculta=['leaderboard','matchplay','tiro'].filter(function(k){return S[k].visible});T.oculta.forEach(function(k){S[k].visible=false;manda(k)})}
 
 /* inicio */
 function json(u,d){return fetch(u+'?_='+Date.now()).then(function(r){return r.ok?r.json():d}).catch(function(){return d})}
@@ -367,7 +391,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('matchplay')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261223161748',nvV='';
+var VER='20261225225242',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
