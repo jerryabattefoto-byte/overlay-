@@ -172,8 +172,11 @@ function pinta(){if(!S.matchplay)return;var m=S.matchplay;
  campo('mos',S.leaderboard.mostrar||6);lideres();recientes()}
 function llenaMatch(){var m=S.matchplay;campo('tor',m.torneo);campo('ron',m.ronda);pintaJug()}
 function llenaNombre(){campo('nom',S.nombre.nombre);campo('car',S.nombre.cargo)}
+/* en Lideres, la vista previa muestra la tarjeta mientras esta al aire */
+var preR='',preT;
+function previa(){if(tab!=='leaderboard')return;var k=S.tarjeta.visible?'tarjeta':'leaderboard';if(k===preR)return;preR=k;clearTimeout(preT);preT=setTimeout(function(){var f=$('pre').firstChild;if(tab==='leaderboard'&&f)f.src=RUTA[preR]+'?fondo=1'},k==='tarjeta'?0:700)}
 function ve(t){tab=t;todos('nav button',function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===t)});['matchplay','hoyo','tiro','nombre','leaderboard'].forEach(function(x){$('s-'+x).hidden=x!==t});
- var f=document.createElement('iframe');f.src=RUTA[t]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();if(t==='leaderboard')lideres();scrollTo(0,0)}
+ var f=document.createElement('iframe');preR=t==='leaderboard'&&S.tarjeta.visible?'tarjeta':t;f.src=RUTA[preR]+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();if(t==='leaderboard')lideres();scrollTo(0,0)}
 todos('nav button',function(b){b.onclick=function(){ve(b.getAttribute('data-t'))}});
 todos('[data-v]',function(b){b.onclick=function(){var k=b.getAttribute('data-v');S[k].visible=!S[k].visible;manda(k)}});
 
@@ -310,7 +313,7 @@ function pasoHoyo(j,d){var a=hechos(j),v=Math.max(0,Math.min(19,(j.hoyo==='F'?19
  j.hoyo=v===19?'F':v?String(v):'';manda('leaderboard')}
 function pasoScore(j,d){var a=hechos(j),x=ses[j.nombre]||(ses[j.nombre]={h:0,t:0,uso:true,suyo:false,p:0}),n=Date.now(),i;j.r=tarj(j);delete ult[j.nombre];
  if(n-x.t>=15000){x.p=0;x.suyo=!x.uso&&n-x.h<120000}x.uso=true;x.t=n;if(a){i=pos(j,a-1);if(j.r[i]!==null)j.r[i]+=d}if(!a||!x.suyo)x.p+=d;j.score=(+j.score||0)+d;manda('leaderboard')}
-function lideres(){var T=S.tarjeta;$('tjs').hidden=!T.visible;$('tjn').textContent='Tarjeta de '+T.nombre+' al aire';if(tjJ)pintaTj();pintaApp();var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
+function lideres(){previa();var T=S.tarjeta;$('tjs').hidden=!T.visible;$('tjn').textContent='Tarjeta de '+T.nombre+' al aire';if(tjJ)pintaTj();pintaApp();var L=$('lis'),J=S.leaderboard.jugadores=S.leaderboard.jugadores||[];L.textContent='';
  /* orden fijo: el de creacion. Solo el overlay ordena por score */
  J.forEach(function(j){var f=el('div','fi'),n=el('div','n'),q=el('button','','Quitar'),g=el('div','g2 mt'),s=+j.score||0;
   var antes=J.filter(function(x){return(+x.score||0)<s}).length,igual=J.filter(function(x){return(+x.score||0)===s}).length>1,ps=el('span','ps'+(antes?'':' uno'),(igual?'T':'')+(antes+1));ps.setAttribute('aria-label','Posición '+ps.textContent);
@@ -391,7 +394,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('matchplay')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261225225242',nvV='';
+var VER='20261225230158',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
