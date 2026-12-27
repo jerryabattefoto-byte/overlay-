@@ -4,12 +4,13 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
+<meta name="theme-color" content="#000000">
 <title>Cronómetro flotante</title>
-<meta name="claude:search" content="Cronómetro sencillo que flota sobre otras apps en una ventana de imagen en imagen. Tiene un botón para iniciar o pausar, otro para reiniciar y otro para dejarlo flotando. Números rojos grandes sobre fondo negro.">
+<meta name="claude:search" content="Cronómetro sencillo que flota sobre otras apps en una ventana de imagen en imagen. Tiene un botón para iniciar o pausar, otro para reiniciar y otro para dejarlo flotando. Se puede ver con números rojos sobre negro o negros sobre blanco.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100dvh;background:#000;color:#fff;font:600 19px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px}
+body{margin:0;min-height:100dvh;background:#000;color:#fff;transition:background .2s;font:600 19px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px}
 video{width:100%;max-width:960px;max-height:62dvh;aspect-ratio:960/408;background:#000;display:block}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
 button{font:inherit;color:#fff;background:#262626;border:0;border-radius:16px;min-height:64px;padding:12px;cursor:pointer;touch-action:manipulation}
@@ -17,12 +18,20 @@ button:disabled{opacity:.4}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #float{grid-column:1/-1;background:#ff3b28;color:#000}
 #msg{margin:0;min-height:1.4em;font-size:16px;font-weight:400;color:#b5b5b5;text-align:center;max-width:560px}
+body.claro{background:#fff;color:#000;color-scheme:light}
+.claro video{background:#fff}
+.claro button{background:#e6e6e6;color:#000}
+.claro #float{background:#000;color:#fff}
+.claro #msg{color:#555}
+.claro button:focus-visible{outline-color:#000}
+#color{grid-column:1/-1}
 </style></head><body>
 <video id="v" muted playsinline preload="auto" aria-label="Cronómetro"></video>
 <nav>
 <button id="play" disabled>Iniciar</button>
 <button id="reset" disabled>Reiniciar</button>
 <button id="float" disabled>Dejar flotando</button>
+<button id="color" disabled>Cambiar a blanco y negro</button>
 </nav>
 <p id="msg" role="status">Cargando…</p>
 <script>{
@@ -30,15 +39,34 @@ const $=i=>document.getElementById(i),v=$('v'),msg=$('msg');
 const say=t=>msg.textContent=t;
 v.muted=true;
 // El tiempo vive en el video: por eso sigue corriendo al salir de la página.
-const ready=()=>{for(const b of ['play','reset','float'])$(b).disabled=false;say('')};
-v.addEventListener('loadedmetadata',ready,{once:true});
-// Primero se descarga completo (así no depende del internet); si no se puede, se lee directo.
-const SRC='cronometro-rojo.mp4';let direct=false;
-const useDirect=()=>{if(direct)return say('No se pudo cargar el cronómetro. Vuelve a abrir la página.');direct=true;v.src=SRC;v.load()};
-v.addEventListener('error',useDirect);
-fetch(SRC).then(r=>{if(!r.ok)throw 0;return r.blob()})
- .then(b=>{v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.load()})
- .catch(useDirect);
+const FILES={rojo:'cronometro-rojo.mp4',claro:'cronometro-negro.mp4'},urls={};
+let theme='rojo',busy=false;
+try{if(localStorage.getItem('crono-color')==='claro')theme='claro'}catch{}
+const paint=()=>{document.body.classList.toggle('claro',theme==='claro');
+ document.querySelector('meta[name=theme-color]').content=theme==='claro'?'#ffffff':'#000000';
+ $('color').textContent=theme==='claro'?'Cambiar a rojo y negro':'Cambiar a blanco y negro'};
+// Se descarga completo (así no depende del internet).
+const get=async t=>urls[t]??=await fetch(FILES[t]).then(r=>{if(!r.ok)throw 0;return r.blob()})
+ .then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'})));
+const once=(e,ms)=>new Promise((ok,no)=>{
+ const end=f=>()=>{clearTimeout(k);v.removeEventListener(e,good);v.removeEventListener('error',bad);f()};
+ const good=end(ok),bad=end(no),k=setTimeout(bad,ms);v.addEventListener(e,good);v.addEventListener('error',bad)});
+const open=async src=>{const p=once('loadedmetadata',20000);v.src=src;v.load();await p};
+// Si la copia descargada no abre, se lee directo del archivo.
+const show=async t=>{let u;try{u=await get(t)}catch{}
+ const at=v.currentTime||0,run=!v.paused&&!v.ended,t0=performance.now();
+ try{if(!u)throw 0;await open(u)}catch{await open(FILES[t])}
+ const now=()=>Math.min(at+(run?(performance.now()-t0)/1000:0),v.duration);
+ if(at||run){const p=once('seeked',20000);v.currentTime=now();await p}
+ if(run)await v.play()};
+const lock=x=>{busy=x;for(const b of ['play','reset','float','color'])$(b).disabled=x};
+paint();
+show(theme).then(()=>{lock(false);say('')},()=>say('No se pudo cargar el cronómetro. Vuelve a abrir la página.'));
+$('color').onclick=async()=>{
+ if(busy)return;const old=theme,next=old==='rojo'?'claro':'rojo';lock(true);say('Cambiando color…');
+ try{await show(next);theme=next;paint();try{localStorage.setItem('crono-color',theme)}catch{}say('')}
+ catch{say('No se pudo cambiar el color. Revisa el tiempo y toca Continuar si se detuvo.')}
+ lock(false);label();sync()};
 const label=()=>$('play').textContent=v.paused?(v.currentTime>0?'Continuar':'Iniciar'):'Pausar';
 for(const e of ['play','pause','seeked','ended'])v.addEventListener(e,label);
 const start=()=>v.play().catch(()=>say('Toca Iniciar otra vez.'));
