@@ -32,10 +32,13 @@ v.muted=true;
 // El tiempo vive en el video: por eso sigue corriendo al salir de la página.
 const ready=()=>{for(const b of ['play','reset','float'])$(b).disabled=false;say('')};
 v.addEventListener('loadedmetadata',ready,{once:true});
-v.addEventListener('error',()=>say('No se pudo cargar el cronómetro. Vuelve a abrir la página.'));
-fetch('cronometro-rojo.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()})
+// Primero se descarga completo (así no depende del internet); si no se puede, se lee directo.
+const SRC='cronometro-rojo.mp4';let direct=false;
+const useDirect=()=>{if(direct)return say('No se pudo cargar el cronómetro. Vuelve a abrir la página.');direct=true;v.src=SRC;v.load()};
+v.addEventListener('error',useDirect);
+fetch(SRC).then(r=>{if(!r.ok)throw 0;return r.blob()})
  .then(b=>{v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.load()})
- .catch(()=>say('No se pudo cargar el cronómetro. Vuelve a abrir la página.'));
+ .catch(useDirect);
 const label=()=>$('play').textContent=v.paused?(v.currentTime>0?'Continuar':'Iniciar'):'Pausar';
 for(const e of ['play','pause','seeked','ended'])v.addEventListener(e,label);
 const start=()=>v.play().catch(()=>say('Toca Iniciar otra vez.'));
