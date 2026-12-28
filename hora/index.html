@@ -27,7 +27,7 @@ function reloj(){var d=new Date(Date.now()+dif-5*36e5),h=d.getUTCHours(),t=(h%12
 reloj();setInterval(reloj,1000);
 function junta(){if(!ue)return;if(dis===null)dis=ue.diseno;else if(dis!==ue.diseno){location.replace(location.pathname+'?d='+encodeURIComponent(ue.diseno)+(/fondo=1/.test(q)?'&fondo=1':''));return}
  var v=!!VV.mezcla('hora',ue).visible;if(v===dentro)return;dentro=v;L.className=v?'entra':'sale'}
-function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;x.onload=function(){try{if(x.status!==200)return;var s=Date.parse(x.getResponseHeader('Date'))+(+x.getResponseHeader('Age')||0)*1000,n=s-Date.now();if(s)dif=Math.abs(n)>20000?n:0;ue=JSON.parse(x.responseText);junta()}catch(z){}};x.onloadend=function(){setTimeout(consulta,3000)};x.send()}
+function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;x.onload=function(){try{if(x.status!==200)return;var s=Date.parse(x.getResponseHeader('Date')),n=s-Date.now();if(s)dif=Math.abs(n)>20000?n:0;ue=JSON.parse(x.responseText);junta()}catch(z){}};x.onloadend=function(){setTimeout(consulta,3000)};x.send()}
 consulta();VV.escucha('hora',junta);
 })();
 </script></body></html>
