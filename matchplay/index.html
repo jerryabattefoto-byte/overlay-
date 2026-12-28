@@ -105,8 +105,8 @@ function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.trans
 addEventListener('resize',escala);setInterval(escala,1500);escala();
 function t(id,x,tam,max){var e=$(id).getElementsByClassName('r')[0];e.textContent=x||'';e.style.fontSize=tam+'px';while(e.offsetWidth>max&&tam>14){tam--;e.style.fontSize=tam+'px'}}
 function hay(x){return x!==undefined&&x!==null&&x!==''}
-/* resultado final: "GANA 1 UP" o "GANA 3&2" se muestra con el nombre de quien gano y en espanol */
-function final(x,n){var m=/^GANA\s+(.*)$/i.exec(x||''),u;if(!m||!n)return'';u=/^(\d+)\s*UP$/i.exec(m[1]);return'Ganó '+n+' '+(u?'por '+u[1]+(u[1]==='1'?' hoyo':' hoyos'):m[1])}
+/* resultado final: "GANA 1 UP" o "GANA 3&2" se muestra con el nombre de quien gano: "GANO MAT 1 UP" */
+function final(x,n){var m=/^GANA\s+(.*)$/i.exec(x||'');return m&&n?'Ganó '+n+' '+m[1]:''}
 function calcula(e){var a=+e.puntosA||0,b=+e.puntosB||0,d=a-b,g=d>0?e.a:e.b,fi=d?final(e.estado,g&&(g.corto||String(g.nombre||'').trim().split(/\s+/).pop())):'';
  return{fin:!!fi,a:hay(e.puntosA)?e.puntosA:0,b:hay(e.puntosB)?e.puntosB:0,l:d>0?'A':d<0?'B':'',est:fi?fi:hay(e.estado)?e.estado:d?Math.abs(d)+' UP':'EMPATE'}}
 function num(id,v,anima){var c=$(id),b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;s.textContent=v;b.appendChild(s);
