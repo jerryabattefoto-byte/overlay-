@@ -56,7 +56,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="na" class="nar"><div class="fl"></div><span class="r"></span></div><div id="nb" class="bla"><div class="fl"></div><span class="r"></span></div>
 <div id="ce" class="osc"><div id="sa" class="n"></div><div id="sb" class="n"></div><div id="dv"></div></div><div id="es"><span class="r"></span></div></div></div></div>
 <script src="../vivo.js?v=5"></script>
-<script src="../pbscore.js?v=4"></script>
+<script src="../pbscore.js?v=5"></script>
 <script>
 /* Marcador pequeno permanente. NO se escriben puntos aqui: salen de ../matchplay/estado.json.
    estado.json de esta carpeta solo tiene visible y diseno. En matchplay, a.corto y b.corto cambian el apellido que se muestra.
@@ -65,7 +65,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 var q=location.search,$=function(i){return document.getElementById(i)},L=$('lienzo'),actual=null,dentro=false,turno=0;
 if(/fondo=1/.test(q))document.body.className='fondo';
 function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
-addEventListener('resize',escala);escala();
+addEventListener('resize',escala);setInterval(escala,1500);escala();
 function hay(x){return x!==undefined&&x!==null&&x!==''}
 function ajusta(e,x,tam,max){e.textContent=hay(x)?x:'';e.style.fontSize=tam+'px';while(e.offsetWidth>max&&tam>14){tam--;e.style.fontSize=tam+'px'}}
 function rueda(c,v,anima){var b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;if(x&&x.textContent===String(v))return;

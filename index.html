@@ -73,7 +73,7 @@ if(V)document.documentElement.className='v';
 if(/fondo=1/.test(q))document.body.className='fondo';
 function escala(){var s=Math.min(innerWidth/W,innerHeight/H);
  $('lienzo').style.transform='translate('+(innerWidth-W*s)/2+'px,'+(innerHeight-H*s)/2+'px) scale('+s+')'}
-addEventListener('resize',escala);escala();
+addEventListener('resize',escala);setInterval(escala,1500);escala();
 function ajusta(el,tam,max){el.style.fontSize=tam+'px';while(el.offsetWidth>max&&tam>16){tam-=1;el.style.fontSize=tam+'px'}}
 var enPantalla=false,turno=0;
 function entra(e){n.textContent=e.nombre;c.textContent=e.cargo||'';

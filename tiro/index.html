@@ -43,7 +43,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 var q=location.search,$=function(i){return document.getElementById(i)},L=$('lienzo'),actual=null,dentro=false,turno=0;
 if(/fondo=1/.test(q))document.body.className='fondo';
 function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
-addEventListener('resize',escala);escala();
+addEventListener('resize',escala);setInterval(escala,1500);escala();
 function hay(x){return x!==undefined&&x!==null&&x!==''}
 function ajusta(e,x,tam,max){e.textContent=hay(x)?x:'';e.style.fontSize=tam+'px';while(e.offsetWidth>max&&tam>14){tam--;e.style.fontSize=tam+'px'}}
 function rueda(c,v,anima){var b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;if(x&&x.textContent===String(v))return;

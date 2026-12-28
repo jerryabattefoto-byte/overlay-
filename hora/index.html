@@ -21,7 +21,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 var q=location.search,$=function(i){return document.getElementById(i)},L=$('lienzo'),dentro=false,dis=null,ue=null,dif=0,VV=window.VIVO||{mezcla:function(k,e){return e},escucha:function(){}};
 if(/fondo=1/.test(q))document.body.className='fondo';
 function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
-addEventListener('resize',escala);escala();
+addEventListener('resize',escala);setInterval(escala,1500);escala();
 /* hora de Ecuador continental (UTC-5), corregida con la del servidor por si el equipo la tiene mal */
 function reloj(){var d=new Date(Date.now()+dif-5*36e5),h=d.getUTCHours(),t=(h%12||12)+':'+('0'+d.getUTCMinutes()).slice(-2),m=h<12?'AM':'PM';if($('h').textContent!==t){$('h').textContent=t;$('m').textContent=m}}
 reloj();setInterval(reloj,1000);

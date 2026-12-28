@@ -55,7 +55,7 @@ function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(cl==='matchpla
  r=l.filter(function(x){return x.k===a.k})[0]||(a.todos&&l[0]);if(!r)return null;for(k in{golpes:1,pares:1,score:1,hechos:1,ini:1,nombre:1,club:1})e[k]=r[k];e.ronda=r.fin?'Final':'En vivo';return e}
 /* hoyo en vivo: mira el evento elegido en el leaderboard y el match elegido. k = a quien se sigue; vacio = el ultimo que marco, entre los que estan al aire */
 var HS={},HD={};
-function hoyo(k,lb,mp,mi,otra){var A=lb.modo==='app'&&lb.app&&lb.app.f?lb.app:null,M=mp.modo==='app'&&mp.app&&mp.app.id?mp.app:null,L=[],V,r;
+function hoyo(k,lb,mp,mi,otra){var A=lb.modo==='app'&&lb.app&&lb.app.f?lb.app:null,M=mp.app&&mp.app.id?mp.app:null,L=[],V,r;
  [A,M].forEach(function(a){if(a&&!HS[a.f])HS[a.f]=(raiz()||window.PBS).sigue(a.f,function(l,m){HD[a.f]=[l,m||[]];otra()})});
  Object.keys(HS).forEach(function(f){if(!(A&&A.f===f)&&!(M&&M.f===f)){HS[f]();delete HS[f];delete HD[f]}});
  function pon(x,c,n,al){if(x.hv)L.push({k:c,nombre:n,hoyo:x.hv,par:x.hpar,salida:x.marca?x.marca.charAt(0).toUpperCase()+x.marca.slice(1):'',campo:x.campo,ult:x.ult,c:x.c,fin:x.fin,aire:!!al})}
@@ -66,5 +66,5 @@ function hoyo(k,lb,mp,mi,otra){var A=lb.modo==='app'&&lb.app&&lb.app.f?lb.app:nu
  return{l:L,r:r,elige:!A&&!M,falta:!!(A&&!HD[A.f]||M&&!HD[M.f])}}
 /* pone en e el hoyo que toca. Las yardas solo se conocen en LaCosta (hoyo/campo.json, mas las que se escriben en El control) */
 function ponHoyo(e,r,campo){var y=r.campo==='lacosta'?((e.propios||{})[r.salida+'_'+r.hoyo]||((campo||{})[r.salida]||{})[r.hoyo]||[])[1]:'';e.hoyo=r.hoyo;e.par=r.par||'';e.yardas=y||'';e.salida=r.salida;e.logoClub=r.campo==='lacosta'?'':'logos/palberdy.png';return e}
-window.PBS={unir:1,hoyo:hoyo,ponHoyo:ponHoyo,lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
+window.PBS={unir:1,hoyo:hoyo,sigueSolo:function(h,lb,mp){return h.modo==='app'||(!h.modo&&((lb.modo==='app'&&!!lb.app&&!!lb.app.f)||(mp.modo==='app'&&!!mp.app&&!!mp.app.id)))},ponHoyo:ponHoyo,lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
 })();
