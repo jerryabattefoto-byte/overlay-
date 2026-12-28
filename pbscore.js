@@ -7,15 +7,21 @@ function pide(p,f){var x=new XMLHttpRequest(),r;x.open('GET',DB+p);x.timeout=900
 /* junta varios pedidos y avisa cuando terminan todos */
 function todos(l,f){var n=l.length;if(!n){f();return}l.forEach(function(q){pide(q[0],function(v){q[1](v);if(!--n)f()})})}
 function num(v){return typeof v==='number'&&isFinite(v)}
+/* hoyo que se esta jugando: el siguiente sin marcar despues del ultimo que se marco (l.h). O = orden de juego */
+function donde(r,O,cerrado){var s=r.s||{},l=r.l&&num(r.l.h)?O.indexOf(r.l.h):-1,u=-1,i;function hay(h){return!!s[h]}
+ if(l<0&&r.l&&num(r.l.h)&&hay(r.l.h)){O=[];for(i=0;i<18;i++)O.push(i);l=r.l.h}
+ for(i=0;i<O.length;i++)if(hay(O[i]))u=i;if(u<0)return O[0];if(r.fin||cerrado)return O[u];if(l>=0&&hay(O[l]))u=l;
+ for(i=1;i<O.length;i++)if(!hay(O[(u+i)%O.length]))return O[(u+i)%O.length];return O[O.length-1]}
+function sitio(o,r,O,cerrado){var h=donde(r,O,cerrado);o.hv=h+1;o.hpar=+((C[r.campo]||['',''])[1][h])||+((r.par||{})[h])||'';o.ult=r.l&&+r.l.t||0;o.marca=r.marca||'';o.campo=r.campo||'';return o}
 function norma(id,r){if(!r||!Array.isArray(r.pl)||!r.pl.length||!/^(medal|scramble)$/.test(r.mod)||!C[r.campo])return null;
  var k=C[r.campo],P=[],G=[],i,v,x=0,n=0,nom,t=r.nh===9?9:18;for(i=0;i<18;i++){P.push(+k[1][i]||+((r.par||{})[i])||0);v=(r.s||{})[i];v=num(v)&&v>0&&v<30&&P[i]?v:null;G.push(v);if(v!==null){n++;x+=v-P[i]}}
- nom=r.pl.map(function(p){return N[p]||'Jugador'});return{id:id,k:r.pl.slice().sort().join('+'),t:r.t,f:r.f,c:+r.c||0,mod:r.mod,nombre:nom.length>1?nom.map(function(y){return y.trim().split(/\s+/).pop()}).join(' / '):nom[0],golpes:G,pares:P.map(function(p){return p||4}),score:x,hechos:n,fin:!!r.fin||n>=t,ini:(+r.ini||0)+1,hoyo:!n?'':r.fin||n>=t?'F':String(n),club:k[0]+(r.cn?', '+r.cn:'')}}
+ nom=r.pl.map(function(p){return N[p]||'Jugador'});var ini=+r.ini||0,b=t===9&&ini>8?9:0,O=[];for(i=0;i<t;i++)O.push(b+(ini-b+i)%t);return sitio({id:id,k:r.pl.slice().sort().join('+'),t:r.t,f:r.f,c:+r.c||0,mod:r.mod,nombre:nom.length>1?nom.map(function(y){return y.trim().split(/\s+/).pop()}).join(' / '):nom[0],golpes:G,pares:P.map(function(p){return p||4}),score:x,hechos:n,fin:!!r.fin||n>=t,ini:(+r.ini||0)+1,hoyo:!n?'':r.fin||n>=t?'F':String(n),club:k[0]+(r.cn?', '+r.cn:'')},r,O)}
 /* match play: por cada hoyo la app guarda 'a', 'b' (quien lo gano) o 'h' (empate). Mismas reglas que Berdyscore: el match se cierra cuando la ventaja supera los hoyos que faltan */
 function normaM(id,r){if(!r||r.mod!=='match'||!Array.isArray(r.pl)||r.pl.length<2)return null;var t=r.nh===9?9:18,c=t===9||r.mas?9:18,ini=+r.ini||0,b=c===9&&ini>8?9:0,O=[],i,s=r.s||{},p=[0,0],n=0,q=false,d,v,e='';
  for(i=0;i<c;i++)O.push(b+(ini-b+i)%c);if(r.mas&&t===18)for(i=0;i<9;i++)O.push((b?0:9)+i);
  O.forEach(function(h){v=s[h];if(q||!/^[abh]$/.test(v||''))return;n++;if(v==='a')p[0]++;if(v==='b')p[1]++;if(Math.abs(p[0]-p[1])>t-n)q=true});
  d=Math.abs(p[0]-p[1]);q=q||n===t;if(q&&d)e='GANA '+(t-n>0?d+'&'+(t-n):d+' UP');
- return{id:id,t:r.t,f:r.f,c:+r.c||0,a:N[r.pl[0]]||'Jugador',b:N[r.pl[1]]||'Jugador',pa:p[0],pb:p[1],n:n,fin:q||!!r.fin,cerrado:q,estado:e,club:C[r.campo]?C[r.campo][0]:''}}
+ return sitio({id:id,t:r.t,f:r.f,c:+r.c||0,a:N[r.pl[0]]||'Jugador',b:N[r.pl[1]]||'Jugador',pa:p[0],pb:p[1],n:n,fin:q||!!r.fin,cerrado:q,estado:e,club:C[r.campo]?C[r.campo][0]:''},r,O,q)}
 /* completa nombres y campos que falten, y entrega las rondas ya calculadas */
 function lee(q,f){pide('ron.json?orderBy="f"&'+q,function(v){if(v===undefined){f(null);return}v=v||{};var L=[],ya={};
  Object.keys(v).forEach(function(i){var r=v[i];if(!r)return;(Array.isArray(r.pl)?r.pl:[]).forEach(function(p){if(N[p]===undefined&&!ya[p]){ya[p]=1;L.push(['jug/'+encodeURIComponent(p)+'/n.json',function(n){if(typeof n==='string')N[p]=n}])}});
@@ -47,5 +53,18 @@ function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(cl==='matchpla
  e.torneo=a.t==='libre'?'Palberdy Golf':T[a.t]||a.n||'Palberdy Golf';
  if(cl==='leaderboard'){l=l.filter(function(x){return visto(x,a)});e.jugadores=l.map(function(x){return{nombre:x.nombre,score:x.score,hoyo:x.hoyo}});e.ronda=l.length&&l.every(function(x){return x.fin})?'Final':'En vivo';return e}
  r=l.filter(function(x){return x.k===a.k})[0]||(a.todos&&l[0]);if(!r)return null;for(k in{golpes:1,pares:1,score:1,hechos:1,ini:1,nombre:1,club:1})e[k]=r[k];e.ronda=r.fin?'Final':'En vivo';return e}
-window.PBS={unir:1,lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
+/* hoyo en vivo: mira el evento elegido en el leaderboard y el match elegido. k = a quien se sigue; vacio = el ultimo que marco, entre los que estan al aire */
+var HS={},HD={};
+function hoyo(k,lb,mp,mi,otra){var A=lb.modo==='app'&&lb.app&&lb.app.f?lb.app:null,M=mp.modo==='app'&&mp.app&&mp.app.id?mp.app:null,L=[],V,r;
+ [A,M].forEach(function(a){if(a&&!HS[a.f])HS[a.f]=(raiz()||window.PBS).sigue(a.f,function(l,m){HD[a.f]=[l,m||[]];otra()})});
+ Object.keys(HS).forEach(function(f){if(!(A&&A.f===f)&&!(M&&M.f===f)){HS[f]();delete HS[f];delete HD[f]}});
+ function pon(x,c,n,al){if(x.hv)L.push({k:c,nombre:n,hoyo:x.hv,par:x.hpar,salida:x.marca?x.marca.charAt(0).toUpperCase()+x.marca.slice(1):'',campo:x.campo,ult:x.ult,c:x.c,fin:x.fin,aire:!!al})}
+ if(M&&HD[M.f])HD[M.f][1].filter(function(x){return x.id===M.id}).forEach(function(x){pon(x,'m:'+x.id,x.a+' vs '+x.b,mp.visible||mi.visible)});
+ if(A&&HD[A.f])deEvento(HD[A.f][0],A).filter(function(x){return visto(x,A)}).forEach(function(x){pon(x,'l:'+x.k,x.nombre,lb.visible)});
+ r=k&&L.filter(function(x){return x.k===k})[0];
+ if(!r){V=L.filter(function(x){return x.aire});if(!V.length)V=L;if(V.some(function(x){return!x.fin}))V=V.filter(function(x){return!x.fin});r=V.slice().sort(function(x,y){return y.ult-x.ult||y.c-x.c})[0]||null}
+ return{l:L,r:r,elige:!A&&!M,falta:!!(A&&!HD[A.f]||M&&!HD[M.f])}}
+/* pone en e el hoyo que toca. Las yardas solo se conocen en LaCosta (hoyo/campo.json, mas las que se escriben en El control) */
+function ponHoyo(e,r,campo){var y=r.campo==='lacosta'?((e.propios||{})[r.salida+'_'+r.hoyo]||((campo||{})[r.salida]||{})[r.hoyo]||[])[1]:'';e.hoyo=r.hoyo;e.par=r.par||'';e.yardas=y||'';e.salida=r.salida;e.logoClub=r.campo==='lacosta'?'':'logos/palberdy.png';return e}
+window.PBS={unir:1,hoyo:hoyo,ponHoyo:ponHoyo,lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
 })();
