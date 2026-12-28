@@ -187,8 +187,10 @@ function llenaNombre(){campo('nom',S.nombre.nombre);campo('car',S.nombre.cargo)}
 /* en Lideres, la vista previa muestra la tarjeta mientras esta al aire */
 var preR='',preT;
 function previa(){if(tab!=='leaderboard')return;var k=S.tarjeta.visible?'tarjeta':'leaderboard';if(k===preR)return;preR=k;clearTimeout(preT);preT=setTimeout(function(){var f=$('pre').firstChild;if(tab==='leaderboard'&&f)f.src=RUTA[preR]+'?fondo=1'},k==='tarjeta'?0:700)}
+/* si la pagina se cerro sola al abrir (telefono sin memoria), la siguiente vez abre sin vista previa */
+var sinPre=lee('abre',0)>Date.now()-120000;pone('abre',Date.now());setTimeout(function(){pone('abre',0)},12000);addEventListener('pagehide',function(){pone('abre',0)});
 function ve(t){tab=t;limpia=false;todos('nav button',function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===t)});['aire','matchplay','hoyo','tiro','nombre','leaderboard'].forEach(function(x){$('s-'+x).hidden=x!==t});
- var f=document.createElement('iframe');preR=t==='leaderboard'&&S.tarjeta.visible?'tarjeta':t;f.src=(t==='aire'?'../todo/':RUTA[preR])+'?fondo=1';f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else $('pre').appendChild(f);estado();if(t==='leaderboard')lideres();if(t==='matchplay')pintaMatch();if(t==='hoyo')sigueHoyo();pintaCx();scrollTo(0,0)}
+ var f=document.createElement('iframe');preR=t==='leaderboard'&&S.tarjeta.visible?'tarjeta':t;f.src=(t==='aire'?'../todo/':RUTA[preR])+'?fondo=1&v='+VER;f.title='Vista previa';$('pre').textContent='';$('pre').hidden=t==='tiro';if(t==='tiro')abreTiro();else if(sinPre){var bp=el('button','','Ver vista previa');bp.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';bp.onclick=function(){sinPre=false;ve(tab)};$('pre').appendChild(bp)}else $('pre').appendChild(f);estado();if(t==='leaderboard')lideres();if(t==='matchplay')pintaMatch();if(t==='hoyo')sigueHoyo();pintaCx();scrollTo(0,0)}
 todos('nav button',function(b){b.onclick=function(){ve(b.getAttribute('data-t'))}});
 todos('[data-v]',function(b){b.onclick=function(){var k=b.getAttribute('data-v');if(S.tarjeta.visible&&!S[k].visible&&/^(leaderboard|matchplay|tiro)$/.test(k)){S.tarjeta.visible=false;S.tarjeta.oculta=[];manda('tarjeta')}S[k].visible=!S[k].visible;manda(k)}});
 
@@ -472,7 +474,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261228161959',nvV='';
+var VER='20261228163525',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
