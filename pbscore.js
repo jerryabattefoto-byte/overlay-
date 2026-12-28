@@ -10,29 +10,42 @@ function num(v){return typeof v==='number'&&isFinite(v)}
 function norma(id,r){if(!r||!Array.isArray(r.pl)||!r.pl.length||!/^(medal|scramble)$/.test(r.mod)||!C[r.campo])return null;
  var k=C[r.campo],P=[],G=[],i,v,x=0,n=0,nom,t=r.nh===9?9:18;for(i=0;i<18;i++){P.push(+k[1][i]||+((r.par||{})[i])||0);v=(r.s||{})[i];v=num(v)&&v>0&&v<30&&P[i]?v:null;G.push(v);if(v!==null){n++;x+=v-P[i]}}
  nom=r.pl.map(function(p){return N[p]||'Jugador'});return{id:id,k:r.pl.slice().sort().join('+'),t:r.t,f:r.f,c:+r.c||0,mod:r.mod,nombre:nom.length>1?nom.map(function(y){return y.trim().split(/\s+/).pop()}).join(' / '):nom[0],golpes:G,pares:P.map(function(p){return p||4}),score:x,hechos:n,fin:!!r.fin||n>=t,ini:(+r.ini||0)+1,hoyo:!n?'':r.fin||n>=t?'F':String(n),club:k[0]+(r.cn?', '+r.cn:'')}}
+/* match play: por cada hoyo la app guarda 'a', 'b' (quien lo gano) o 'h' (empate). Mismas reglas que Berdyscore: el match se cierra cuando la ventaja supera los hoyos que faltan */
+function normaM(id,r){if(!r||r.mod!=='match'||!Array.isArray(r.pl)||r.pl.length<2)return null;var t=r.nh===9?9:18,c=t===9||r.mas?9:18,ini=+r.ini||0,b=c===9&&ini>8?9:0,O=[],i,s=r.s||{},p=[0,0],n=0,q=false,d,v,e='';
+ for(i=0;i<c;i++)O.push(b+(ini-b+i)%c);if(r.mas&&t===18)for(i=0;i<9;i++)O.push((b?0:9)+i);
+ O.forEach(function(h){v=s[h];if(q||!/^[abh]$/.test(v||''))return;n++;if(v==='a')p[0]++;if(v==='b')p[1]++;if(Math.abs(p[0]-p[1])>t-n)q=true});
+ d=Math.abs(p[0]-p[1]);q=q||n===t;if(q&&d)e='GANA '+(t-n>0?d+'&'+(t-n):d+' UP');
+ return{id:id,t:r.t,f:r.f,c:+r.c||0,a:N[r.pl[0]]||'Jugador',b:N[r.pl[1]]||'Jugador',pa:p[0],pb:p[1],n:n,fin:q||!!r.fin,cerrado:q,estado:e,club:C[r.campo]?C[r.campo][0]:''}}
 /* completa nombres y campos que falten, y entrega las rondas ya calculadas */
 function lee(q,f){pide('ron.json?orderBy="f"&'+q,function(v){if(v===undefined){f(null);return}v=v||{};var L=[],ya={};
  Object.keys(v).forEach(function(i){var r=v[i];if(!r)return;(Array.isArray(r.pl)?r.pl:[]).forEach(function(p){if(N[p]===undefined&&!ya[p]){ya[p]=1;L.push(['jug/'+encodeURIComponent(p)+'/n.json',function(n){if(typeof n==='string')N[p]=n}])}});
   if(r.campo&&!C[r.campo]&&!ya['c'+r.campo]){ya['c'+r.campo]=1;L.push(['cam/'+encodeURIComponent(r.campo)+'/par.json',function(p){if(p&&p.length>=18)(C[r.campo]=C[r.campo]||['',''])[1]=p}],['cam/'+encodeURIComponent(r.campo)+'/n.json',function(n){if(n)(C[r.campo]=C[r.campo]||['',''])[0]=n}])}
   if(r.t&&T[r.t]===undefined&&!ya['t'+r.t]){ya['t'+r.t]=1;L.push(['tor/'+encodeURIComponent(r.t)+'/n.json',function(n){if(typeof n==='string')T[r.t]=n}])}});
- todos(L,function(){f(Object.keys(v).map(function(i){return norma(i,v[i])}).filter(Boolean))})})}
+ todos(L,function(){var K=Object.keys(v);f(K.map(function(i){return norma(i,v[i])}).filter(Boolean),K.map(function(i){return normaM(i,v[i])}).filter(Boolean))})})}
 /* sigue una fecha: aviso inmediato de cada cambio, y una lectura cada 20 s por si el aviso falla */
-function sigue(fecha,f){var vivo=true,es=null,t,tt,q='equalTo="'+fecha+'"',ocu=false,otra=false;
- function va(){if(!vivo)return;if(ocu){otra=true;return}ocu=true;lee(q,function(l){ocu=false;if(!vivo)return;if(l)f(l);if(otra){otra=false;va()}})}
+function escucha1(fecha,f){var vivo=true,es=null,t,tt,q='equalTo="'+fecha+'"',ocu=false,otra=false;
+ function va(){if(!vivo)return;if(ocu){otra=true;return}ocu=true;lee(q,function(l,m){ocu=false;if(!vivo)return;if(l)f(l,m);if(otra){otra=false;va()}})}
  function pronto(){clearTimeout(t);t=setTimeout(va,250)}
  function abre(){if(!window.EventSource||!vivo)return;es=new EventSource(DB+'ron.json?orderBy="f"&'+q);es.addEventListener('put',pronto);es.addEventListener('patch',pronto);es.onerror=function(){if(es.readyState===2){es.close();if(vivo)setTimeout(abre,8000)}}}
  va();abre();tt=setInterval(va,20000);return function(){vivo=false;clearInterval(tt);clearTimeout(t);if(es)es.close()}}
+/* una sola conexion por fecha, aunque la pidan varios overlays de la misma pantalla */
+var SG={};
+function sigue(fecha,f){var g=SG[fecha]||(SG[fecha]={l:[]}),x={f:f};g.l.push(x);if(!g.para)g.para=escucha1(fecha,function(l,m){g.u=[l,m];g.l.slice().forEach(function(y){try{y.f(l,m)}catch(z){}})});else if(g.u)setTimeout(function(){if(g.l.indexOf(x)>=0)f(g.u[0],g.u[1])},0);
+ return function(){g.l=g.l.filter(function(y){return y!==x});if(!g.l.length&&SG[fecha]===g){delete SG[fecha];g.para()}}}
 /* a: {t torneo, f fecha, mod, si:[elegidos], no:[ocultos]}. En rondas libres sale solo quien se elige; en torneos salen todos menos los ocultos */
 function deEvento(l,a){var v={};l.filter(function(r){return r.t===a.t&&(!a.mod||r.mod===a.mod)}).sort(function(x,y){return y.c-x.c}).forEach(function(r){if(!v[r.k])v[r.k]=r});return Object.keys(v).map(function(k){return v[k]}).sort(function(x,y){return x.c-y.c})}
 function visto(r,a){return a.todos||(a.t==='libre'?(a.si||[]).indexOf(r.k)>=0:(a.no||[]).indexOf(r.k)<0)}
 /* para los overlays: cambia los datos escritos a mano por los de la app. Devuelve null mientras llega la primera lectura */
-var act='',para=nada,dat=null,q=location.search,pr=/[?&]app=([\w-]+)/.exec(q),pf=/[?&]f=(\d{4}-\d\d-\d\d)/.exec(q);
-function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(pr&&pf){a={t:pr[1],f:pf[1],todos:true};e.visible=true}
+function raiz(){var w=window,r=null;try{while(w.parent!==w){w=w.parent;if(w.PBS&&w.PBS.unir)r=w.PBS}}catch(z){}return r}
+window.addEventListener('pagehide',function(){para();act=''});
+var act='',para=nada,dat=null,datM=[],q=location.search,pr=/[?&]app=([\w-]+)/.exec(q),pf=/[?&]f=(\d{4}-\d\d-\d\d)/.exec(q);
+function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(cl==='matchplay'){a=e.modo==='app'&&e.app&&e.app.id?e.app:null}else if(pr&&pf){a={t:pr[1],f:pf[1],todos:true};e.visible=true}
  if(!a||!a.f){if(act){para();act='';dat=null}return e}
- if(act!==a.f){para();act=a.f;dat=null;para=sigue(a.f,function(x){dat=x;otra()})}
+ if(act!==a.f){para();act=a.f;dat=null;para=(raiz()||window.PBS).sigue(a.f,function(x,m){dat=x;datM=m||[];otra()})}
+ if(cl==='matchplay'){r=dat&&datM.filter(function(x){return x.id===a.id})[0];if(r){e.puntosA=r.pa;e.puntosB=r.pb;e.estado=r.estado}return e}
  if(!e.visible)return e;if(!dat)return null;l=deEvento(dat,a).filter(function(x){return x.hechos});
  e.torneo=a.t==='libre'?'Palberdy Golf':T[a.t]||a.n||'Palberdy Golf';
  if(cl==='leaderboard'){l=l.filter(function(x){return visto(x,a)});e.jugadores=l.map(function(x){return{nombre:x.nombre,score:x.score,hoyo:x.hoyo}});e.ronda=l.length&&l.every(function(x){return x.fin})?'Final':'En vivo';return e}
  r=l.filter(function(x){return x.k===a.k})[0]||(a.todos&&l[0]);if(!r)return null;for(k in{golpes:1,pares:1,score:1,hechos:1,ini:1,nombre:1,club:1})e[k]=r[k];e.ronda=r.fin?'Final':'En vivo';return e}
-window.PBS={lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
+window.PBS={unir:1,lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
 })();
