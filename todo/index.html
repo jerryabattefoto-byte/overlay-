@@ -14,7 +14,7 @@ iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=7'],['leaderboard','../leaderboard/'],['tiro','../tiro/'],['mini','../matchplay-mini/'],['nombre','../'],['matchplay','../matchplay/'],['tarjeta','../tarjeta/']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=7'],['leaderboard','../leaderboard/'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=8'],['nombre','../'],['matchplay','../matchplay/?v=8'],['tarjeta','../tarjeta/']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;

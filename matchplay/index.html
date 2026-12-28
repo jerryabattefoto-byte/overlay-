@@ -35,6 +35,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 /* centro */
 #cen{left:436px;top:98px;width:688px;height:480px;background:linear-gradient(#34373b 0,#1f2124 46%,#111214 50%,#1b1d1f 100%)}
 #est{position:absolute;left:174px;top:0;width:340px;height:84px;text-align:center;font-size:66px;line-height:82px;color:#141517;overflow:hidden}
+#est.fin{left:22px;width:644px}
 #est.osc2{background:#4a4e53;color:#fff}
 .num{position:absolute;top:104px;width:310px;height:342px;text-align:center;overflow:hidden}
 #nA{left:22px;color:#FFA300}#nB{right:22px;color:#fff}
@@ -104,8 +105,10 @@ function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.trans
 addEventListener('resize',escala);setInterval(escala,1500);escala();
 function t(id,x,tam,max){var e=$(id).getElementsByClassName('r')[0];e.textContent=x||'';e.style.fontSize=tam+'px';while(e.offsetWidth>max&&tam>14){tam--;e.style.fontSize=tam+'px'}}
 function hay(x){return x!==undefined&&x!==null&&x!==''}
-function calcula(e){var a=+e.puntosA||0,b=+e.puntosB||0,d=a-b;
- return{a:hay(e.puntosA)?e.puntosA:0,b:hay(e.puntosB)?e.puntosB:0,l:d>0?'A':d<0?'B':'',est:hay(e.estado)?e.estado:d?Math.abs(d)+' UP':'EMPATE'}}
+/* resultado final: "GANA 1 UP" o "GANA 3&2" se muestra con el nombre de quien gano y en espanol */
+function final(x,n){var m=/^GANA\s+(.*)$/i.exec(x||''),u;if(!m||!n)return'';u=/^(\d+)\s*UP$/i.exec(m[1]);return'Ganó '+n+' '+(u?'por '+u[1]+(u[1]==='1'?' hoyo':' hoyos'):m[1])}
+function calcula(e){var a=+e.puntosA||0,b=+e.puntosB||0,d=a-b,g=d>0?e.a:e.b,fi=d?final(e.estado,g&&(g.corto||String(g.nombre||'').trim().split(/\s+/).pop())):'';
+ return{fin:!!fi,a:hay(e.puntosA)?e.puntosA:0,b:hay(e.puntosB)?e.puntosB:0,l:d>0?'A':d<0?'B':'',est:fi?fi:hay(e.estado)?e.estado:d?Math.abs(d)+' UP':'EMPATE'}}
 function num(id,v,anima){var c=$(id),b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;s.textContent=v;b.appendChild(s);
  if(anima&&x){x.className='va';b.className='viene';c.appendChild(b);setTimeout(function(){if(x.parentNode)c.removeChild(x)},600)}else{c.textContent='';c.appendChild(b)}
  b.style.fontSize=String(v).length>2?'215px':''}
@@ -116,7 +119,7 @@ function foto(id,f){var r=$(id).firstChild,v=window.VIVO&&VIVO.ult[id==='pA'?'fo
  r.textContent='';if(/^fotos\/[\w.-]+(\?[\w=.-]*)?$/.test(f)){var i=new Image();i.src=f;i.alt='';i.onerror=function(){sil(r,id)};r.appendChild(i)}else sil(r,id)}
 function sil(r,id){r.textContent='';var n=document.importNode($('sil').content,true);r.appendChild(n);r.innerHTML=r.innerHTML.replace(/gID/g,'g'+id)}
 function nums(v,r,an){var m=Math.max(String(r.a).length,String(r.b).length),c=m>2?'215px':m>1?'310px':'';if(!an||String(r.a)!==String(v.a))num('nA',r.a,an);if(!an||String(r.b)!==String(v.b))num('nB',r.b,an);['nA','nB'].forEach(function(i){$(i).lastChild.style.fontSize=c})}
-function est(r){$('est').className=r.l==='A'?'nar':r.l==='B'?'bla':'osc2';t('est',r.est,66,300)}
+function est(r){$('est').className=r.l==='A'?'nar':r.l==='B'?'bla':'osc2';if(r.fin)$('est').className+=' fin';t('est',r.est,r.fin?60:66,r.fin?600:300)}
 function fijo(e){t('tor',e.torneo,60,720);t('ron',e.ronda,46,360);t('mA',e.a.nombre,84,670);t('mB',e.b.nombre,84,670);foto('pA',e.a.foto);foto('pB',e.b.foto)}
 function base(e){return JSON.stringify([e.torneo,e.ronda,e.a,e.b])}
 function entra(e){var r=calcula(e);fijo(e);nums(r,r);est(r);$('dA').className=$('dB').className='dest';L.className='';void L.offsetWidth;L.className='entra';dentro=true;actual=e;

@@ -37,6 +37,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 #sa{left:1px;color:#FFA300}#sb{right:1px;color:#fff}
 #dv{position:absolute;left:78px;top:18px;width:3px;height:44px;background:rgba(255,255,255,.35)}
 #es{left:200px;top:80px;width:160px;height:42px;text-align:center;font-size:31px;line-height:41px;color:#141517;border-radius:0 0 5px 5px}
+#es.fin{left:160px;width:240px}
 #es.gris{background:#4a4e53;color:#fff}
 .fl{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;background:rgba(255,255,255,.9)}#nb .fl{background:#FFA300}
 #na .r,#nb .r{position:relative}
@@ -90,11 +91,12 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60p
 var P=(q.match(/pos=((abajo|arriba)-(izquierda|centro|derecha))/)||[])[1];if(P)document.body.className+=' p-'+P;
 function corto(j){j=j||{};return j.corto||String(j.nombre||'').trim().split(/\s+/).pop()}
 function r(id){return $(id).getElementsByClassName('r')[0]}
+function final(x,n){return/^GANA\s/i.test(x||'')&&n?'Ganó '+n:''}
 function llena(e,an){var a=+e.puntosA||0,b=+e.puntosB||0,d=a-b;
  ajusta(r('na'),corto(e.a),48,168);ajusta(r('nb'),corto(e.b),48,168);
  [['na','sa',a,actual&&+actual.puntosA],['nb','sb',b,actual&&+actual.puntosB]].forEach(function(x){rueda($(x[1]),x[2],an);
   var f=$(x[0]).firstChild;f.className='fl';if(an&&x[2]>(x[3]||0)){void f.offsetWidth;f.className='fl si'}});
  var m=Math.max(String(a).length,String(b).length);['sa','sb'].forEach(function(i){$(i).lastChild.style.fontSize=m>2?'40px':m>1?'56px':''});
- $('es').className=d>0?'nar':d<0?'bla':'gris';ajusta(r('es'),hay(e.estado)?e.estado:d?Math.abs(d)+' UP':'Empate',31,142)}
+ var fi=d?final(e.estado,corto(d>0?e.a:e.b)):'';$('es').className=(d>0?'nar':d<0?'bla':'gris')+(fi?' fin':'');ajusta(r('es'),fi?fi:hay(e.estado)?e.estado:d?Math.abs(d)+' UP':'Empate',31,fi?218:142)}
 })();
 </script></body></html>
