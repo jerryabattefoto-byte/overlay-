@@ -14,7 +14,7 @@ iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=7'],['leaderboard','../leaderboard/'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=9'],['nombre','../'],['matchplay','../matchplay/?v=9'],['tarjeta','../tarjeta/']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=7'],['leaderboard','../leaderboard/?v=10'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=10'],['nombre','../'],['matchplay','../matchplay/?v=10'],['tarjeta','../tarjeta/?v=10']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;
@@ -39,7 +39,7 @@ function ordena(){for(var k in M){var m=M[k],t=Object.keys(TAPA).some(function(x
  if(v===m.v)continue;m.v=v;clearTimeout(m.h);if(v)m.f.style.visibility='visible';if(t||v)m.f.style.opacity=t?0:1;if(!v)(function(m){m.h=setTimeout(function(){m.f.style.visibility='hidden'},t?500:1200)})(m)}}
 /* lo que esta fuera del aire no se dibuja, para no cargar a la YoloBox */
 function mira(m){var d,n;try{d=m.f.contentDocument;n=d&&(d.getElementById('barra')||d.getElementById('lienzo'))}catch(z){}if(!n)return;m.ok=true;if(!d.getElementById('aj')){var c=d.createElement('style');c.id='aj';d.head.appendChild(c)}estilo(m);
- function ve(){m.on=/entra/.test(n.className);ordena()}
+ function ve(){m.on=/entra|cortina/.test(n.className);ordena()}
  new (m.f.contentWindow.MutationObserver)(ve).observe(n,{attributes:true,attributeFilter:['class']});ve()}
 O.forEach(function(o){if(sin.indexOf(o[0])>=0)return;var f=document.createElement('iframe'),m=M[o[0]]={f:f,u:o[1],t:Date.now(),ok:false,on:false};f.title=o[0];f.setAttribute('allowtransparency','true');f.onload=function(){m.ok=false;mira(m)};var j=AJ[o[0]];if(j){f.style.transformOrigin=j.x/19.2+'% '+j.y/10.8+'%';f.style.transform='translate('+(j.a||0)/19.2+'%,'+j.b/10.8+'%) scale('+j.s+')'}f.src=o[1];E.appendChild(f)});
 /* si alguno no cargo por mala senal, lo vuelve a pedir sin tocar los demas */

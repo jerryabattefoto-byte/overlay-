@@ -60,6 +60,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="to" class="m"><div class="i nar"><span id="l1">Total</span><span id="l2"></span><span id="l3"></span></div></div></div></div></div>
 <script src="../vivo.js?v=5"></script>
 <script src="../pbscore.js?v=5"></script>
+<script src="../cortina.js?v=1"></script>
 <script>
 /* Datos: nombre, golpes [18] (null si falta) y pares [18]. Ida, vuelta, total y score se calculan solos. */
 (function(){
@@ -71,10 +72,11 @@ function hay(x){return x!==undefined&&x!==null&&x!==''}
 function ajusta(e,x,tam,max){e.textContent=hay(x)?x:'';e.style.fontSize=tam+'px';while(e.offsetWidth>max&&tam>14){tam--;e.style.fontSize=tam+'px'}}
 function rueda(c,v,anima){var b=document.createElement('b'),s=document.createElement('span'),x=c.lastChild;if(x&&x.textContent===String(v))return;
  s.className='r';s.textContent=v;b.appendChild(s);if(anima&&x){x.style.animationDelay='0s';x.className='va';b.className='viene';c.appendChild(b);setTimeout(function(){if(x.parentNode)c.removeChild(x)},600)}else{c.textContent='';c.appendChild(b)}}
-function pon(e){if(!e.visible){if(dentro){turno++;L.className='sale';dentro=false}actual=e;return}
+var AU=AUSPICIO(L,$('sk'),{tipo:'grande',donde:L,tarda:1500,franja:function(){return[430,540,660,84,36,62]}});
+function pon(e){if(!e.visible){if(dentro){turno++;if(AU.espera()){AU.corta();L.className=''}else{AU.corta();L.className='sale'}dentro=false}actual=e;return}
  if(dentro)cambia(e);else inicia(e)}
-function inicia(e){llena(e,false);L.className='';void L.offsetWidth;L.className='entra';dentro=true;actual=e;var k=++turno;setTimeout(function(){if(k===turno&&dentro)L.className='entra lista'},3400)}
-function cambia(e){L.className='entra lista';llena(e,true);actual=e}
+function inicia(e){dentro=true;actual=e;var k=++turno;llena(e,false);AU.franja(e);var c=AU.entra(e,function(){return k===turno&&dentro});setTimeout(function(){if(k===turno&&dentro)L.className='entra lista'},c+3400)}
+function cambia(e){if(AU.espera())llena(e,false);else{L.className='entra lista';llena(e,true)}actual=e;AU.franja(e)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&dentro&&actual)inicia(actual)});
 window.OV={pon:pon};
 if(!/manual=1/.test(q))(function(){

@@ -95,6 +95,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <script src="../foto.js?v=1"></script>
 <script src="../vivo.js?v=5"></script>
 <script src="../pbscore.js?v=5"></script>
+<script src="../cortina.js?v=1"></script>
 <script>
 /* Datos en estado.json: puntosA y puntosB (numeros). El cartel "2 UP" o "EMPATE" se calcula solo.
    estado: opcional, para escribirlo a mano (ej. "GANA 3&2"). Fotos en fotos/, 600x480 o proporcional, sin fondo. */
@@ -122,15 +123,16 @@ function nums(v,r,an){var m=Math.max(String(r.a).length,String(r.b).length),c=m>
 function est(r){$('est').className=r.l==='A'?'nar':r.l==='B'?'bla':'osc2';if(r.fin)$('est').className+=' fin';t('est',r.est,r.fin?60:66,r.fin?600:300)}
 function fijo(e){t('tor',e.torneo,60,720);t('ron',e.ronda,46,360);t('mA',e.a.nombre,84,670);t('mB',e.b.nombre,84,670);foto('pA',e.a.foto);foto('pB',e.b.foto)}
 function base(e){return JSON.stringify([e.torneo,e.ronda,e.a,e.b])}
-function entra(e){var r=calcula(e);fijo(e);nums(r,r);est(r);$('dA').className=$('dB').className='dest';L.className='';void L.offsetWidth;L.className='entra';dentro=true;actual=e;
- var k=++turno;setTimeout(function(){if(k===turno&&dentro)L.className='entra lista'},3200)}
-function cambia(e){var v=calcula(actual),r=calcula(e);if(base(e)!==base(actual))fijo(e);
+var AU=AUSPICIO(L,$('sk'),{tipo:'grande',donde:L,tarda:1300,franja:function(){return[440,690,680,90,38,66]}});
+function entra(e){var r=calcula(e);fijo(e);nums(r,r);est(r);$('dA').className=$('dB').className='dest';dentro=true;actual=e;AU.franja(e);
+ var k=++turno,c=AU.entra(e,function(){return k===turno&&dentro});setTimeout(function(){if(k===turno&&dentro)L.className='entra lista'},c+3200)}
+function cambia(e){var v=calcula(actual),r=calcula(e);if(base(e)!==base(actual))fijo(e);AU.franja(e);if(AU.espera()){nums(r,r);est(r);actual=e;return}
  L.className='entra lista';
  nums(v,r,true);
  [['A','a'],['B','b']].forEach(function(p){var d=$('d'+p[0]);d.className='dest';if(+r[p[1]]>+v[p[1]]){void d.offsetWidth;d.className='dest flash'}});
  est(r);if(r.est!==v.est){void $('est').offsetWidth;$('est').className+=' nuevo'}
  actual=e}
-function sale(){turno++;L.className='sale';dentro=false}
+function sale(){turno++;if(AU.espera()){AU.corta();L.className=''}else{AU.corta();L.className='sale'}dentro=false}
 function pon(e){if(!e.visible){if(dentro)sale();actual=e;return}if(dentro)cambia(e);else entra(e)}
 window.MP={pon:pon,entra:entra,sale:sale};
 /* si la consola oculta y vuelve a mostrar la pagina, repite la entrada */
