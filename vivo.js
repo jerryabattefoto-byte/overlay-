@@ -40,4 +40,6 @@ window.VIVO={PUB:PUB,b2u:b2u,ult:ult,
   if(!v.length){clearTimeout(t);no(new Error('sin conexión'));return}v.forEach(function(c){esp[pub(c,k,cuerpo)]=function(){clearTimeout(t);si()}})})},
  firma:function(k,d,llave){var t=Math.max(Date.now(),ult[k]?ult[k].t+1:0),m=JSON.stringify({k:k,t:t,d:d});
   return sub.sign(FIR,llave,txt(m)).then(function(s){return{cuerpo:JSON.stringify({m:m,s:b2u(s)}),x:{k:k,t:t,d:d}}})}};
+/* dentro del overlay completo se usa la conexion de la pagina que lo contiene */
+try{if(window.parent!==window&&window.parent.PBTODO)window.VIVO=window.parent.PBTODO.une(window)}catch(e){}
 })();

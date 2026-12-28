@@ -1,4 +1,4 @@
-/* Scores en vivo de la app Pal-Berdy Score (score.palberdy.com). Solo lee rondas publicas; nunca escribe. */
+/* Scores en vivo de la app Berdyscore (score.palberdy.com). Solo lee rondas publicas; nunca escribe. */
 (function(){
 var DB=window.PBS_DB||'https://palberdy-score-default-rtdb.firebaseio.com/',
 C={lacosta:['LaCosta Club de Campo','435344544445344534'],gcc:['Guayaquil Country Club','544344453453444345'],qtgc:['Quito Tenis y Golf Club','435443454454344354'],arrayanes:['Arrayanes Country Club','445345344435435434'],montecristi:['Montecristi Golf Resort & Villas','444454354354343445'],chillos:['Club Los Chillos','443453445443453445'],cerros:['Los Cerros Golf Club','443454435434454354'],thepitch:['The Pitch','000000000000000000'],cuenca:['Cuenca Tenis y Golf Club','454354443454354443']},
@@ -31,7 +31,7 @@ function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(pr&&pf){a={t:p
  if(!a||!a.f){if(act){para();act='';dat=null}return e}
  if(act!==a.f){para();act=a.f;dat=null;para=sigue(a.f,function(x){dat=x;otra()})}
  if(!e.visible)return e;if(!dat)return null;l=deEvento(dat,a).filter(function(x){return x.hechos});
- e.torneo=a.t==='libre'?'Pal-Berdy Golf':T[a.t]||a.n||'Pal-Berdy Golf';
+ e.torneo=a.t==='libre'?'Palberdy Golf':T[a.t]||a.n||'Palberdy Golf';
  if(cl==='leaderboard'){l=l.filter(function(x){return visto(x,a)});e.jugadores=l.map(function(x){return{nombre:x.nombre,score:x.score,hoyo:x.hoyo}});e.ronda=l.length&&l.every(function(x){return x.fin})?'Final':'En vivo';return e}
  r=l.filter(function(x){return x.k===a.k})[0]||(a.todos&&l[0]);if(!r)return null;for(k in{golpes:1,pares:1,score:1,hechos:1,ini:1,nombre:1,club:1})e[k]=r[k];e.ronda=r.fin?'Final':'En vivo';return e}
 window.PBS={lee:lee,sigue:sigue,deEvento:deEvento,visto:visto,mete:mete,torneo:function(t,n){return T[t]||n||'Torneo'}};
