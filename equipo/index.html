@@ -83,7 +83,7 @@ function arma(e){R=[];var J=(e.jugadores||[]).slice(0,4),k=J.length||1,G=6,w=(14
 function limpia(){[].slice.call($('sk').querySelectorAll('.pan,.jn')).forEach(function(z){z.parentNode.removeChild(z)})}
 function entra(e){limpia();arma(e);dentro=true;actual=e;var k=++turno;L.className='';void L.offsetWidth;L.className='entra';setTimeout(function(){if(k===turno&&dentro)L.className='entra lista'},2600)}
 function sale(){turno++;L.className='sale';dentro=false}
-function pon(e){if(!e.visible){if(dentro)sale();actual=e;return}if(dentro&&JSON.stringify(e)===JSON.stringify(actual))return;entra(e)}
+function pon(e){if(!e.visible||!(e.nombre||(e.jugadores||[]).length)){if(dentro)sale();actual=e;return}if(dentro&&JSON.stringify(e)===JSON.stringify(actual))return;entra(e)}
 window.EQ={pon:pon,foto:foto};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&dentro&&actual)entra(actual)});
 })();
