@@ -79,7 +79,7 @@ nav{justify-content:center;gap:8px}.aig{grid-template-columns:repeat(3,minmax(0,
 <h2>Jugadores</h2><p class="nota" style="margin:0 0 8px">Toca un jugador para cambiar su nombre o su foto.</p>
 <div class="g2"><button class="jf" id="jfA"><span class="mi"></span><span class="nm"></span></button><button class="jf d" id="jfB"><span class="mi"></span><span class="nm"></span></button></div>
 <div class="g2"><div><label for="tor">Torneo</label><input id="tor" autocomplete="off"></div><div><label for="ron">Ronda</label><input id="ron" autocomplete="off"></div></div>
-<button class="w mt" id="gua">Guardar torneo y ronda</button><button class="w mt" id="nue">Nuevo match desde 0 a 0</button></div>
+<button class="w mt" id="gua">Guardar torneo y ronda</button><button class="w mt" id="nue">Nuevo match desde 0 a 0</button><button class="w mt" id="lim">Limpiar match</button></div>
 </section>
 
 <section id="s-hoyo" hidden>
@@ -200,6 +200,8 @@ $('qui').onclick=function(){guarda();S.matchplay.estado='';manda('matchplay')};
 function nombres(){guarda();var m=S.matchplay;m.torneo=$('tor').value.trim();m.ronda=$('ron').value.trim();return true}
 $('gua').onclick=function(){if(nombres())manda('matchplay')};
 function dos(id,txt,f){var b=$(id),o=b.textContent,t;b.onclick=function(){if(b.getAttribute('data-s')){clearTimeout(t);b.removeAttribute('data-s');b.textContent=o;b.className='w mt';f()}else{b.setAttribute('data-s',1);b.textContent=txt;b.className='w mt na';t=setTimeout(function(){b.removeAttribute('data-s');b.textContent=o;b.className='w mt'},4000)}}}
+/* limpiar match: borra fotos, nombres y puntos de los dos jugadores (se puede deshacer) */
+dos('lim','Toca otra vez para limpiar fotos, nombres y puntos',function(){guarda();var m=S.matchplay;m.puntosA=0;m.puntosB=0;m.estado='';m.a={nombre:'',foto:''};m.b={nombre:'',foto:''};m.modo='manual';delete m.app;llenaMatch();manda('matchplay')});
 dos('nue','Toca otra vez para empezar de 0 a 0',function(){if(nombres()){var m=S.matchplay;m.puntosA=0;m.puntosB=0;m.estado='';manda('matchplay')}});
 
 /* jugadores: lista guardada en este aparato, con foto */
@@ -209,7 +211,7 @@ function guardaJ(j){MIOS=[j].concat(MIOS.filter(function(x){return x.id!==j.id})
 function borraJ(id){MIOS=MIOS.filter(function(x){return x.id!==id});if(bd)bd.transaction('j','readwrite').objectStore('j').delete(id)}
 function datosFoto(f,k){if(!f||f.indexOf('vivo:')!==0)return null;var id=f.slice(5),v=VIVO.ult[k],m;if(S[k]&&S[k].id===id)return S[k];if(v&&v.d.id===id)return v.d;m=MIOS.filter(function(x){return x.id===id})[0];return m?{id:m.id,c:m.c,m:m.m}:null}
 function mini(caja,f,k){var d=datosFoto(f,k),key=(f||'')+(d?'+':'');if(caja.getAttribute('data-f')===key)return;caja.setAttribute('data-f',key);caja.textContent='';if(d)FOTO.arma(d,function(c){if(c&&caja.getAttribute('data-f')===key){caja.textContent='';caja.appendChild(c)}});else if(/^fotos\/[\w.-]+$/.test(f||'')){var i=new Image();i.src='../matchplay/'+f;i.alt='';caja.appendChild(i)}}
-function pintaJug(){if(!S.matchplay)return;['A','B'].forEach(function(x){var j=S.matchplay[x.toLowerCase()],b=$('jf'+x);b.querySelector('.nm').textContent=j.nombre;mini(b.querySelector('.mi'),j.foto,'foto'+x)})}
+function pintaJug(){if(!S.matchplay)return;['A','B'].forEach(function(x){var j=S.matchplay[x.toLowerCase()],b=$('jf'+x);b.querySelector('.nm').textContent=j.nombre||'Elegir jugador';mini(b.querySelector('.mi'),j.foto,'foto'+x)})}
 /* si los servidores perdieron la foto y este aparato la tiene, la vuelve a mandar */
 function repone(){['A','B'].forEach(function(x){var f=S.matchplay[x.toLowerCase()].foto,k='foto'+x,v=VIVO.ult[k],d;if(!f||f.indexOf('vivo:')!==0||(v&&'vivo:'+v.d.id===f))return;d=datosFoto(f,k);if(d){S[k]=d;manda(k)}})}
 $('jfA').onclick=function(){abreEd('A')};$('jfB').onclick=function(){abreEd('B')};$('cfA').onclick=$('jfA').onclick;$('cfB').onclick=$('jfB').onclick;$('ex').onclick=function(){$('ed').hidden=true};
@@ -473,7 +475,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231055000',nvV='';
+var VER='20261231060000',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
