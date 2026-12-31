@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ver foto</title>
+<style>body{background:#357;color:#fff;font:14px sans-serif}img,canvas{max-width:300px;border:1px solid #fff;margin:4px;background:repeating-conic-gradient(#888 0 25%,#ccc 0 50%) 0 0/20px 20px}</style></head><body><div id="o"></div>
+<script src="../../foto.js?v=1"></script><script src="../../vivo.js?v=5"></script>
+<script>
+['fotoE1','fotoE2','fotoE3','fotoE4','equipo'].forEach(function(k){VIVO.escucha(k,function(x){var o=document.getElementById('o'),b=document.createElement('div');var d=x.d||{};b.innerHTML='<h3>'+k+' t='+x.t+' id='+(d.id||'')+' c='+((d.c||'').length)+' m='+((d.m||'').length)+'</h3>';
+ if(k==='equipo')b.innerHTML+='<pre>'+JSON.stringify(d).slice(0,600)+'</pre>';
+ if(d.c){var i=new Image();i.src=d.c;b.appendChild(i);i.onload=function(){b.firstChild.innerHTML+=' cdim='+i.width+'x'+i.height}}
+ if(d.m){var j=new Image();j.src=d.m;b.appendChild(j)}
+ if(d.c)FOTO.arma(d,function(c){if(c)b.appendChild(c);else b.innerHTML+=' ARMA NULL'});o.appendChild(b)})});
+</script></body></html>
