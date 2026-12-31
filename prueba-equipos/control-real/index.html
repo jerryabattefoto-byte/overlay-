@@ -307,7 +307,8 @@ function arrancaEq(){if(eqListo)return;if(!Object.keys(linea).some(function(k){r
  if(!lt&&fotosDe(EQS)>=fotosDe((r.d&&r.d.lista)||[])){pone('equipos_t',Date.now());subeEq();return}
  if(lt>r.t)subeEq()}
 var eqAtras=null;
-dos('eqz','Toca otra vez para borrar todos',function(){if(!EQS.length&&!eqAtras)return;eqAtras=EQS.slice();if(S.equipo&&S.equipo.visible){S.equipo.visible=false;manda('equipo')}EQS=[];guardaEq();eqF='';pintaEq();$('equ').disabled=false;avisa('Equipos borrados en todos tus aparatos. Puedes deshacer.')});
+var eqzT=0;$('eqz').onclick=function(){var b=$('eqz');if(!b.getAttribute('data-s')){b.setAttribute('data-s',1);b.textContent='Toca otra vez';b.className='na';clearTimeout(eqzT);eqzT=setTimeout(function(){b.removeAttribute('data-s');b.textContent='Borrar todos los equipos';b.className=''},5000);return}clearTimeout(eqzT);b.removeAttribute('data-s');b.textContent='Borrar todos los equipos';b.className='';borraEqs()};
+function borraEqs(){if(!EQS.length&&!eqAtras)return;eqAtras=EQS.slice();if(S.equipo&&S.equipo.visible){S.equipo.visible=false;manda('equipo')}EQS=[];guardaEq();eqF='';pintaEq();$('equ').disabled=false;avisa('Equipos borrados en todos tus aparatos. Puedes deshacer.')}
 $('equ').onclick=function(){if(!eqAtras)return;EQS=eqAtras;eqAtras=null;guardaEq();eqF='';pintaEq();$('equ').disabled=true;avisa('Equipos recuperados.')};
 function idN(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function llanoE(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
