@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>captura</title>
+<style>html,body{margin:0;background:#444;font:14px sans-serif;color:#fff}#cap{position:absolute;left:0;top:0;width:960px;height:540px;overflow:hidden;background:#000}
+#cap iframe{position:absolute;left:0;top:0;width:960px;height:540px;border:0}#ui{position:absolute;left:0;top:560px;right:0;padding:6px}#ui button{margin:2px;padding:6px 10px}</style></head><body>
+<div id="cap"><iframe id="fr"></iframe></div>
+<div id="ui"><input type="file" id="f" accept=".json,application/json"> <span id="st">sin datos</span><div id="bt"></div></div>
+<script>
+/* Pagina para capturar los graficos reales (equipo y leaderboard grande) sobre negro y blanco, para el video.
+   Los datos se cargan desde el archivo que exporta El control; no se guardan en el repositorio. */
+var D=null,ULT={},$=function(i){return document.getElementById(i)},modo={bg:'#000',som:'no',q:'equipo',t:0};
+window.PBTODO={une:function(w){return{ult:ULT,escucha:function(){},mezcla:function(k,e){return e}}}};
+function guarda(t){var r=indexedDB.open('pbvideo',1);r.onupgradeneeded=function(){r.result.createObjectStore('d')};r.onsuccess=function(){r.result.transaction('d','readwrite').objectStore('d').put(t,'x')}}
+function carga(f){var r=indexedDB.open('pbvideo',1);r.onupgradeneeded=function(){r.result.createObjectStore('d')};r.onsuccess=function(){var q=r.result.transaction('d').objectStore('d').get('x');q.onsuccess=function(){f(q.result||null)};q.onerror=function(){f(null)}};r.onerror=function(){f(null)}}
+function usa(t){try{D=JSON.parse(t)}catch(z){$('st').textContent='archivo malo';return}$('st').textContent=(D.lista||[]).length+' equipos';botones()}
+$('f').onchange=function(){var r=new FileReader();r.onload=function(){guarda(r.result);usa(r.result)};r.readAsText($('f').files[0])};
+function botones(){var b=$('bt');b.textContent='';function bot(n,fn){var x=document.createElement('button');x.textContent=n;x.onclick=fn;b.appendChild(x)}
+ (D.lista||[]).forEach(function(t,i){bot('E'+(i+1)+' '+t.nombre,function(){modo.q='equipo';modo.t=i;va()})});
+ bot('LB',function(){modo.q='lb';va()});bot('negro',function(){modo.bg='#000';va()});bot('blanco',function(){modo.bg='#fff';va()});
+ bot('sin sombra',function(){modo.som='no';va()});bot('solo sombra',function(){modo.som='solo';va()});bot('con sombra',function(){modo.som='si';va()})}
+function css(){var c='html,body{background:'+modo.bg+'!important}#velo,#luz{display:none!important}#lienzo>img{display:none!important}';
+ if(modo.som==='no')c+='#som{display:none!important}';if(modo.som==='solo')c+='#sk>div:not(#som){visibility:hidden!important}';return c}
+function va(){var fr=$('fr'),u;$('cap').style.background=modo.bg;
+ if(modo.q==='equipo'){var t=D.lista[modo.t];for(var k in ULT)delete ULT[k];
+  var J=t.j.slice(0,4).map(function(j,i){var F=j.f&&D.fotos&&D.fotos[j.f];if(F)ULT['fotoE'+(i+1)]={k:'fotoE'+(i+1),t:1,d:{id:j.f,c:F.c,m:F.m||''}};return{nombre:j.nombre,foto:F?'vivo:'+j.f:''}});
+  var e={visible:true,torneo:D.torneo||'',nombre:t.nombre,jugadores:J};u='../../equipo/?manual=1&r='+Date.now()+'#'+encodeURIComponent(JSON.stringify(e))}
+ else{var L=D.lista.map(function(t){return{nombre:t.nombre,sub:t.j.map(function(j){var p=String(j.nombre).trim().split(/\s+/);return p.length>2?p[p.length-2]:p[p.length-1]}).join(' · '),score:0,hoyo:'-'}});
+  var e2={visible:true,torneo:D.torneo||'',ronda:'Ronda 1',club:D.club||'',equipos:true,mostrar:9,jugadores:L};u='../grande-url/?manual=1&r='+Date.now()+'#'+encodeURIComponent(JSON.stringify(e2))}
+ fr.onload=function(){var d=fr.contentDocument,s=d.createElement('style');s.textContent=css();d.head.appendChild(s);
+  if(modo.q==='equipo'&&d.fonts)d.fonts.ready.then(function(){var w=fr.contentWindow,x=JSON.parse(decodeURIComponent(w.location.hash.slice(1)));w.EQ.pon({visible:false});setTimeout(function(){w.EQ.pon(x)},50)})};
+ fr.src=u}
+carga(function(t){if(t)usa(t)});
+</script></body></html>
