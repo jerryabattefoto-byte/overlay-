@@ -244,16 +244,21 @@ function pintaEd(){var c=$('ec'),x=c.getContext('2d'),g=x.createLinearGradient(0
  function fin(im){if(vez!==e.vez)return;x.fillStyle=g;x.fillRect(0,0,600,480);if(im)im();x.fillStyle='rgba(15,16,17,.78)';x.beginPath();x.moveTo(0,0);x.lineTo(127,0);x.lineTo(43,480);x.lineTo(0,480);x.moveTo(557,0);x.lineTo(600,0);x.lineTo(600,480);x.lineTo(473,480);x.fill()}
  $('ez').disabled=!e.img;$('eq').hidden=!(e.img||(edj&&(edj.d||edj.foto)));$('eb').hidden=!(edj&&edj.id);if(e.img){fin(function(){x.drawImage(e.img,e.x,e.y,e.img.width*e.s,e.img.height*e.s)});return}
  if(edj&&edj.d)FOTO.arma(edj.d,function(k){fin(k&&function(){x.drawImage(k,0,0,600,480)})});else if(edj&&/^fotos\//.test(edj.foto||''))FOTO.carga('../matchplay/'+edj.foto,function(i){fin(i&&function(){x.drawImage(i,0,0,600,480)})});else fin()}
-/* abre la foto. En iPad/iPhone las fotos muy grandes (48 MP, HEIC) a veces se dibujan en blanco: se revisa y se vuelve a leer ya achicada */
-function plana(x,w,h){var p=x.getImageData(0,0,w,h).data,n=0,lo=255,hi=0,al=0,X,Y,v,d=Math.max(1,Math.floor(Math.min(w,h)/60));for(Y=0;Y<h;Y+=d)for(X=0;X<w;X+=d){v=(Y*w+X)*4;if(p[v+3]>40){al++;v=p[v]*.3+p[v+1]*.59+p[v+2]*.11;if(v<lo)lo=v;if(v>hi)hi=v}n++}return al===0||hi-lo<8}
-function abreImg(b){var u=URL.createObjectURL(b),hecho=false;$('eh').textContent='Abriendo la foto...';
- function usa(i,iw,ih,otra){var k=Math.min(1,1600/Math.max(iw,ih)),c=FOTO.lienzo(Math.max(1,Math.round(iw*k)),Math.max(1,Math.round(ih*k))),x=c.getContext('2d'),w=c.width,h=c.height;if(!x){otra();return}
-  try{x.drawImage(i,0,0,w,h)}catch(e){otra();return}if(plana(x,w,h)){otra();return}hecho=true;URL.revokeObjectURL(u);lista(c,x,w,h)}
- function reduce(i,iw,ih,otra){if(!window.createImageBitmap){otra();return}var k=Math.min(1,1600/Math.max(iw||1600,ih||1600));
-  createImageBitmap(b,iw?{resizeWidth:Math.round(iw*k),resizeHeight:Math.round(ih*k),resizeQuality:'high'}:undefined).then(function(m){usa(m,m.width,m.height,otra)},function(){if(iw)createImageBitmap(b).then(function(m){usa(m,m.width,m.height,otra)},otra);else otra()})}
+/* abre la foto. En iPad/iPhone una foto grande puede dibujarse a medias (una franja arriba y el resto en blanco).
+   Se lee primero ya achicada (createImageBitmap), se espera a que este decodificada y se revisa; si sale rara, se prueba de otra forma */
+function zona(p,w,y0,y1,d){var lo=255,hi=0,al=0,X,Y,v;for(Y=y0;Y<y1;Y+=d)for(X=0;X<w;X+=d){v=(Y*w+X)*4;if(p[v+3]>40){al++;v=p[v]*.3+p[v+1]*.59+p[v+2]*.11;if(v<lo)lo=v;if(v>hi)hi=v}}return{al:al,r:hi-lo,hi:hi}}
+function plana(x,w,h){var p=x.getImageData(0,0,w,h).data,d=Math.max(1,Math.floor(Math.min(w,h)/60)),t=zona(p,w,0,h,d),b=zona(p,w,Math.floor(h*.45),h,d);
+ if(t.al===0||t.r<8)return true;/* abajo todo blanco parejo y arriba con foto: se dibujo a medias */return b.al===0||(b.r<4&&(b.hi>245||b.hi<10))}
+function abreImg(b){var u=URL.createObjectURL(b),hecho=false,iw=0,ih=0,img=null;$('eh').textContent='Abriendo la foto...';
+ function usa(i,aw,ah){var k=Math.min(1,1600/Math.max(aw,ah)),c=FOTO.lienzo(Math.max(1,Math.round(aw*k)),Math.max(1,Math.round(ah*k))),x=c.getContext('2d'),w=c.width,h=c.height;if(!x)return false;
+  try{x.imageSmoothingQuality='high';x.drawImage(i,0,0,w,h)}catch(e){return false}if(plana(x,w,h))return false;hecho=true;URL.revokeObjectURL(u);lista(c,x,w,h);return true}
  function falla(){if(hecho)return;URL.revokeObjectURL(u);$('eh').textContent='';avisa('No pude leer esa foto en este aparato. Prueba con Pegar recorte, o haz una captura de pantalla de la foto y súbela.')}
- FOTO.carga(u,function(i){if(!i){reduce(null,0,0,falla);return}var iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;
-  if(iw*ih>12e6)reduce(i,iw,ih,function(){usa(i,iw,ih,falla)});else usa(i,iw,ih,function(){reduce(i,iw,ih,falla)})})}
+ function bitmap(sig){if(!window.createImageBitmap){sig();return}var k=iw?Math.min(1,1600/Math.max(iw,ih)):1,o=iw&&k<1?{resizeWidth:Math.round(iw*k),resizeHeight:Math.round(ih*k),resizeQuality:'high'}:undefined;
+  function con(m){var ok=usa(m,m.width,m.height);try{m.close()}catch(z){}if(!ok)sig()}
+  (o?createImageBitmap(b,o):createImageBitmap(b)).then(con,function(){if(o)createImageBitmap(b).then(con,sig);else sig()})}
+ /* 1: la foto ya decodificada entera; 2: leida achicada; 3: otra vez la foto, un momento despues */
+ FOTO.carga(u,function(i){img=i;if(!i){bitmap(falla);return}iw=i.naturalWidth||i.width;ih=i.naturalHeight||i.height;
+  var f=function(){if(!usa(img,iw,ih))bitmap(function(){setTimeout(function(){if(!usa(img,iw,ih))falla()},800)})};if(img.decode)img.decode().then(f,f);else f()})}
 function lista(c,x,w,h){var p=x.getImageData(0,0,w,h).data,a=w,o=h,z=0,q=0,tr=false,X,Y;
   for(Y=0;Y<h;Y+=3)for(X=0;X<w;X+=3)if(p[(Y*w+X)*4+3]>40){if(X<a)a=X;if(X>z)z=X;if(Y<o)o=Y;if(Y>q)q=Y}else tr=true;
   if(z<=a||q<=o){avisa('La imagen está vacía.');return}ed.img=c;ed.min=.15*Math.min(600/w,480/h);ed.max=8*Math.max(600/w,480/h);
@@ -553,7 +558,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231173000',nvV='';
+var VER='20261231174500',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
