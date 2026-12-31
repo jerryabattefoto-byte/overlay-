@@ -59,7 +59,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="n0" class="n9 m"><div class="i"></div></div><div id="n1" class="n9 m"><div class="i"></div></div>
 <div id="to" class="m"><div class="i nar"><span id="l1">Total</span><span id="l2"></span><span id="l3"></span></div></div></div></div></div>
 <script src="../vivo.js?v=5"></script>
-<script src="../pbscore.js?v=6"></script>
+<script src="../pbscore.js?v=7"></script>
 <script src="../cortina.js?v=1"></script>
 <script>
 /* Datos: nombre, golpes [18] (null si falta) y pares [18]. Ida, vuelta, total y score se calculan solos. */
@@ -97,7 +97,7 @@ var antes=[];
 function cuadro(e,G,P){var n=typeof e.hechos==='number'?e.hechos:G.filter(function(x){return x!==null}).length,o={n:n,m:[true,true],tot:0,jug:[0,0]},i,k;if(G.filter(function(x){return x!==null}).length===n){G.forEach(function(x,k){if(x!==null){o.tot+=x;o.jug[k<9?0:1]++}});return o}for(i=0;i<n;i++){k=((+e.ini||1)-1+i)%18;o.tot+=P[k];o.jug[k<9?0:1]++;if(G[k]===null)o.m[k<9?0:1]=false}o.tot+=+e.score||0;return o}
 function llena(e,an){var G=[],P=[],i,b,rel=0,hubo=false;for(i=0;i<18;i++){var g=(e.golpes||[])[i];G.push(typeof g==='number'&&g>0&&g<30?g:null);P.push(+(e.pares||[])[i]||4);if(G[i]!==null){rel+=G[i]-P[i];hubo=true}}
  var Q=cuadro(e,G,P);if(typeof e.score==='number')rel=e.score;hubo=Q.n>0;
- ajusta($('nm').firstChild,e.nombre,64,960);ajusta($('t1').firstChild,[e.torneo,e.ronda].filter(hay).join(' · '),32,820);ajusta($('t2').firstChild,e.club,32,560);
+ ajusta($('nm').firstChild,e.nombre,64,960);ajusta($('t1').firstChild,[e.torneo,e.ronda].filter(hay).join(' · '),32,820);ajusta($('t2').firstChild,e.sub||e.club,32,560);
  [0,1].forEach(function(m){var c=$('n'+m).firstChild,o=m*9;c.textContent='';celda(c,'ho et','Hoyo');celda(c,'pa et','Par');celda(c,'go et','Score');
   for(i=0;i<9;i++){var x=124+i*112,k=o+i,v=G[k],d=v===null?0:v-P[k];celda(c,'ho',k+1,x,112);celda(c,'pa',P[k],x,112);b=celda(c,'go'+(v===null?' vac':''),'',x,112);var q=b.firstChild;q.className='gp'+(v===null?'':d<-1?' b2':d<0?' b1':d===1?' g1':d===2?' g2':d>2?' g3':'')+(an&&antes[k]!==v?' va':'');q.textContent=v===null?'':v;if(!an)q.style.animationDelay=(.95+k*.07)+'s'}
   celda(c,'ho su',m?'Vuelta':'Ida');celda(c,'pa su',suma(P,o,o+9));b=celda(c,'go su',Q.m[m]?suma(G,o,o+9):'-');if(!an)b.firstChild.style.animationDelay=(1.65+m*.63)+'s'});
