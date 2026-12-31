@@ -14,7 +14,7 @@ iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12'],['grande','../leaderboard-grande/?v=1']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;
@@ -34,7 +34,7 @@ O.map(function(o){return o[0]}).concat(['fotoA','fotoB']).forEach(function(k){VI
 window.PBTODO={une:function(w){var t={},v={},i;for(i in VIVO)v[i]=VIVO[i];w.addEventListener('pagehide',function(){L=L.filter(function(e){return e.t!==t})});
  v.escucha=function(k,f){L.push({k:k,f:f,t:t});if(VIVO.ult[k])w.setTimeout(function(){f(VIVO.ult[k])},0)};return v}};
 /* los que se encimarian se apartan y vuelven solos (El control usa la misma lista para decir "En espera") */
-var TAPA={matchplay:['leaderboard','tiro','mini','hoyo','nombre'],tarjeta:['leaderboard','tiro','matchplay','nombre'],tiro:['leaderboard']};
+var TAPA={grande:['leaderboard','tiro','mini','matchplay','hoyo','nombre','tarjeta'],matchplay:['leaderboard','tiro','mini','hoyo','nombre'],tarjeta:['leaderboard','tiro','matchplay','nombre'],tiro:['leaderboard']};
 function ordena(){for(var k in M){var m=M[k],t=Object.keys(TAPA).some(function(x){return M[x]&&M[x].on&&TAPA[x].indexOf(k)>=0}),v=m.on&&!t;
  if(v===m.v)continue;m.v=v;clearTimeout(m.h);if(v)m.f.style.visibility='visible';if(t||v)m.f.style.opacity=t?0:1;if(!v)(function(m){m.h=setTimeout(function(){m.f.style.visibility='hidden'},t?500:1200)})(m)}}
 /* lo que esta fuera del aire no se dibuja, para no cargar a la YoloBox */
