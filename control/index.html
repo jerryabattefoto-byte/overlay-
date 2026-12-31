@@ -117,7 +117,7 @@ nav{justify-content:center;gap:8px}.aig{grid-template-columns:repeat(3,minmax(0,
 <h2>Últimos nombres</h2><div id="rec"></div>
 <h2>Presentar equipos</h2><div class="sw"><span>Presentación del equipo</span><button data-v="equipo"></button></div>
 <label for="eqt">Torneo</label><input id="eqt" maxlength="60" autocomplete="off" placeholder="Copa José Massú de Golf">
-<button class="w mt" id="eqi">Traer equipos de Berdyscore</button><div id="eqs"></div><div id="eql"></div><button class="w mt" id="eq0">Nuevo equipo</button><p class="nota" id="eqno"></p>
+<button class="w mt" id="eqi">Traer equipos de Berdyscore</button><div id="eqs"></div><div id="eql"></div><button class="w mt" id="eq0">Nuevo equipo</button><div class="g2 mt"><button id="eqz">Borrar todos los equipos</button><button id="equ" disabled>Deshacer</button></div><p class="nota" id="eqno"></p>
 </section>
 
 <section id="s-leaderboard" hidden>
@@ -159,7 +159,7 @@ nav{justify-content:center;gap:8px}.aig{grid-template-columns:repeat(3,minmax(0,
 <nav id="nav" hidden><button data-t="aire">Aire</button><button data-t="matchplay">Match</button><button data-t="hoyo">Hoyo</button><button data-t="tiro">Tiro</button><button data-t="nombre">Nombre</button><button data-t="leaderboard">Líderes</button></nav>
 <div id="av" role="alert" hidden></div>
 <button id="nv" class="na" hidden style="position:fixed;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:30;min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.6)">Hay una versión nueva. Toca para actualizar</button>
-<script src="../vivo.js?v=5"></script>
+<script src="../vivo.js?v=6"></script>
 <script src="../mapa.js?v=1"></script>
 <script src="../foto.js?v=1"></script>
 <script src="../pbscore.js?v=10"></script>
@@ -290,7 +290,25 @@ document.addEventListener('gesturestart',function(ev){ev.preventDefault()});
 
 /* ---------- equipos: se arman aqui, se guardan solo en este aparato, se presentan uno por uno ---------- */
 var EQS=lee('equipos',[]),eqE=null,eqF='';
-function guardaEq(){pone('equipos',EQS)}
+function guardaEq(){pone('equipos',EQS);pone('equipos_t',Date.now());clearTimeout(subeT);subeT=setTimeout(subeEq,600)}
+/* los equipos se comparten entre aparatos: la lista va como mensaje firmado 'equipos' y cada foto como 'fj/ID' (quedan guardados en los servidores) */
+var subeT=0,eqListo=false;
+function fotosDe(L){var n=0;L.forEach(function(t){t.j.forEach(function(j){if(j.f)n++})});return n}
+function subeEq(){if(!llave)return;S.equipos={lista:EQS,torneo:$('eqt').value.trim()};manda('equipos');
+ EQS.forEach(function(t){t.j.forEach(function(j){var k='fj/'+j.f,m;if(!j.f||VIVO.ult[k])return;m=MIOS.filter(function(x){return x.id===j.f})[0];if(!m)return;S[k]={id:m.id,nombre:m.nombre||j.nombre,c:m.c,m:m.m||''};manda(k)})})}
+function llegaEq(x){var d=x.d||{},L=Array.isArray(d.lista)?d.lista:null,lt=+lee('equipos_t',0);if(!L||cola.equipos||enviando.equipos)return;
+ if(x.t<=lt)return;if(EQS.length&&!lt&&fotosDe(EQS)>fotosDe(L)){/* lista vieja de este aparato con mas fotos: gana la de aqui */pone('equipos_t',1);return}
+ if(EQS.length&&JSON.stringify(EQS)!==JSON.stringify(L))pone('equipos_respaldo',EQS);
+ EQS=L;pone('equipos',EQS);pone('equipos_t',x.t);if(d.torneo&&document.activeElement!==$('eqt')){$('eqt').value=d.torneo;pone('eqtor',d.torneo)}eqF='';pintaEq()}
+function llegaFoto(x){var d=x.d||{};if(!d.id||!d.c||MIOS.some(function(m){return m.id===d.id}))return;guardaJ({id:d.id,nombre:d.nombre||'',c:d.c,m:d.m||''});eqF='';pintaEq()}
+/* al abrir: se espera lo guardado en los servidores; si este aparato tiene equipos mas nuevos (o los unicos), se suben */
+function arrancaEq(){if(eqListo)return;if(!Object.keys(linea).some(function(k){return k!=='mini'&&linea[k]})){setTimeout(arrancaEq,3000);return}eqListo=true;var r=VIVO.ult.equipos,lt=+lee('equipos_t',0);if(!EQS.length)return;
+ if(!r){if(!lt)pone('equipos_t',1);subeEq();return}
+ if(!lt&&fotosDe(EQS)>=fotosDe((r.d&&r.d.lista)||[])){pone('equipos_t',Date.now());subeEq();return}
+ if(lt>r.t)subeEq()}
+var eqAtras=null;
+dos('eqz','Toca otra vez para borrar todos',function(){if(!EQS.length&&!eqAtras)return;eqAtras=EQS.slice();if(S.equipo&&S.equipo.visible){S.equipo.visible=false;manda('equipo')}EQS=[];guardaEq();eqF='';pintaEq();$('equ').disabled=false;avisa('Equipos borrados en todos tus aparatos. Puedes deshacer.')});
+$('equ').onclick=function(){if(!eqAtras)return;EQS=eqAtras;eqAtras=null;guardaEq();eqF='';pintaEq();$('equ').disabled=true;avisa('Equipos recuperados.')};
 function idN(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function llanoE(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function fotoDe(n){var k=llanoE(n),m=MIOS.filter(function(x){return llanoE(x.nombre)===k})[0];return m?m.id:''}
@@ -304,7 +322,7 @@ function pintaEq(){if(!S.equipo||!$('eql'))return;var g=JSON.stringify([EQS,!!S.
 function presenta(t){var e=S.equipo;e.torneo=$('eqt').value.trim();e.nombre=t.nombre;e.eq=t.id;e.jugadores=t.j.slice(0,4).map(function(j,i){var m=j.f&&MIOS.filter(function(x){return x.id===j.f})[0],k='fotoE'+(i+1);if(m){S[k]={id:m.id,c:m.c,m:m.m||''};manda(k)}return{nombre:j.nombre,foto:m?'vivo:'+m.id:''}});
  if(S.tarjeta.visible){S.tarjeta.visible=false;S.tarjeta.oculta=[];manda('tarjeta')}e.visible=true;manda('equipo')}
 $('eqt').oninput=function(){pone('eqtor',$('eqt').value)};
-$('eqt').onchange=function(){S.equipo.torneo=$('eqt').value.trim();if(S.equipo.visible)manda('equipo')};
+$('eqt').onchange=function(){S.equipo.torneo=$('eqt').value.trim();if(S.equipo.visible)manda('equipo');if(EQS.length)guardaEq()};
 /* editor del equipo */
 function abreEq(i){var t=i===null?{id:idN(),nombre:'',j:[{nombre:'',f:''}]}:EQS[i];eqE={i:i,t:JSON.parse(JSON.stringify(t))};$('eqn').value=eqE.t.nombre;$('eqb').hidden=i===null;$('eqd').hidden=false;$('eqd').scrollTop=0;pintaEqE()}
 function pintaEqE(){var J=$('eqj');J.textContent='';eqE.t.j.forEach(function(j,k){var r=el('div','ju'),f=el('button'),n=el('input'),q=el('button','','Quitar');cajaF(f,j.f);f.setAttribute('aria-label','Foto de '+(j.nombre||'jugador'));f.onclick=function(){j.nombre=n.value.trim();abreEdE(k)};
@@ -554,11 +572,11 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   JUG=r[K.length];CAMPO=r[K.length+1];LISTA=r[K.length+2];
   K.forEach(function(k,i){base[k]=r[i];S[k]=VIVO.mezcla(k,r[i]);if(k==='mini')linea[k]=true;
    VIVO.escucha(k,function(){llega(k);if(!document.activeElement||document.activeElement===document.body||document.activeElement.tagName==='BUTTON'){if(k==='matchplay')llenaMatch();if(k==='nombre')llenaNombre()}if(k==='hoyo'&&!cola[k]&&!enviando[k])ponHoyo()},function(ok){linea[k]=ok;estado()})});
-  ['fotoA','fotoB'].forEach(function(k){VIVO.escucha(k,pintaJug)});abreLista(function(){pintaJug();eqF='';pintaEq();setTimeout(repone,6000)});
+  ['fotoA','fotoB'].forEach(function(k){VIVO.escucha(k,pintaJug)});VIVO.escucha('equipos',llegaEq);VIVO.escucha('fj/+',llegaFoto);setTimeout(arrancaEq,6000);abreLista(function(){pintaJug();eqF='';pintaEq();setTimeout(repone,6000)});
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231174500',nvV='';
+var VER='20261231180000',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}

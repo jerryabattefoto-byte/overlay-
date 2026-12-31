@@ -12,7 +12,7 @@ function txt(s){return new TextEncoder().encode(s)}
 var oyen={},est=[],cons=[],arr=false,mios={},esp={},num=1;
 function recibe(cuerpo){var o;try{o=JSON.parse(cuerpo)}catch(e){return}if(!o||typeof o.m!=='string'||typeof o.s!=='string'||!sub)return;
  publica().then(function(p){return sub.verify(FIR,p,u2b(o.s),txt(o.m))}).then(function(ok){if(!ok)return;var x=JSON.parse(o.m),k=x.k;
-  if(!oyen.hasOwnProperty(k)||!(x.t>0)||(ult[k]&&x.t<=ult[k].t))return;ult[k]=x;oyen[k].forEach(function(f){f(x)})}).catch(function(){})}
+  var L=oyen.hasOwnProperty(k)?oyen[k]:(typeof k==='string'&&k.indexOf('fj/')===0&&oyen['fj/+']);if(!L||!(x.t>0)||(ult[k]&&x.t<=ult[k].t))return;ult[k]=x;L.forEach(function(f){f(x)})}).catch(function(){})}
 function avisa(){var ok=cons.some(function(c){return c.ok});est.forEach(function(f){f(ok)})}
 function cad(s){var b=txt(s);return[b.length>>8,b.length&255].concat(Array.prototype.slice.call(b))}
 function paq(t,cuerpo){var n=cuerpo.length,l=[],d;do{d=n%128;n=Math.floor(n/128);l.push(n?d|128:d)}while(n);return new Uint8Array([t].concat(l,cuerpo))}
@@ -27,7 +27,7 @@ function conecta(u,i){var c=cons[i]=cons[i]||{ok:false,falla:0},ws,buf=new Uint8
  ws.onmessage=function(ev){vivo=Date.now();var n=new Uint8Array(ev.data),j=new Uint8Array(buf.length+n.length);j.set(buf);j.set(n,buf.length);buf=j;
   while(buf.length>1){var l=0,m=1,q=1,d;do{if(q>=buf.length)return;d=buf[q++];l+=(d&127)*m;m*=128}while(d&128);if(buf.length<q+l)return;paquete(buf[0],buf.subarray(q,q+l));buf=buf.slice(q+l)}};
  function paquete(h,b){var t=h>>4,k;
-  if(t===2){if(b[1]!==0){cae();return}c.ok=true;c.falla=0;var s=[0,1];Object.keys(oyen).forEach(function(x){s=s.concat(cad(TEMA+'/'+x),[1])});ws.send(paq(0x82,s));for(k in mios)pub(c,k,mios[k]);avisa()}
+  if(t===2){if(b[1]!==0){cae();return}c.ok=true;c.falla=0;var s=[0,1];Object.keys(oyen).forEach(function(x){s=s.concat(cad(TEMA+'/'+x),[1])});ws.send(paq(0x82,s));for(k in mios)if(k.indexOf('fj/')!==0)pub(c,k,mios[k]);avisa()}
   else if(t===3){var n=b[0]*256+b[1],p=2+n,qos=(h>>1)&3;if(qos){ws.send(new Uint8Array([0x40,2,b[p],b[p+1]]));p+=2}recibe(new TextDecoder().decode(b.subarray(p)))}
   else if(t===4){var id=b[0]*256+b[1],f=esp[id];delete esp[id];c.gran=0;if(typeof f==='function')f()}}}
 window.VIVO={PUB:PUB,b2u:b2u,ult:ult,
