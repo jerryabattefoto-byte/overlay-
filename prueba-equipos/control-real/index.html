@@ -263,7 +263,7 @@ $('ec').addEventListener('pointermove',function(ev){var o=ptr[ev.pointerId],n,I=
 function codifica(){var W=720,H=576,k=1.2,A=FOTO.lienzo(W,H),B=FOTO.lienzo(W,H),a=A.getContext('2d'),b=B.getContext('2d'),e=ed,p,o,i,tr=false,q=.86,c,m;b.imageSmoothingQuality=a.imageSmoothingQuality='high';b.drawImage(e.img,e.x*k,e.y*k,e.img.width*e.s*k,e.img.height*e.s*k);
  a.fillStyle='rgb('+FOTO.FON+','+FOTO.FON+','+FOTO.FON+')';a.fillRect(0,0,W,H);a.drawImage(B,0,0);p=b.getImageData(0,0,W,H);o=p.data;for(i=0;i<o.length;i+=4){if(o[i+3]<250)tr=true;o[i]=o[i+1]=o[i+2]=o[i+3];o[i+3]=255}
  if(tr){b.putImageData(p,0,0);m=B.toDataURL('image/jpeg',.8)}do{c=A.toDataURL('image/jpeg',q);q-=.12}while(c.length>120000&&q>.3);return{c:c,m:m||''}}
-$('eg').onclick=function(){if(ed.eq){eqFoto();return}var n=$('en').value.trim(),l=ed.l,k='foto'+l,j,d;if(!n){avisa('Escribe el nombre del jugador.');return}
+$('eg').onclick=function(){if(typeof ed.eq==='number'){eqFoto();return}var n=$('en').value.trim(),l=ed.l,k='foto'+l,j,d;if(!n){avisa('Escribe el nombre del jugador.');return}
  if(ed.img){d=codifica();d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j={nombre:n,foto:'vivo:'+d.id}}
  else{j={nombre:n,foto:n===edj.nombre||edj.d||edj.foto?edj.foto||'':''};d=edj.d;if(d&&(edj.id||MIOS.some(function(x){return x.id===d.id})))guardaJ({id:d.id,nombre:n,c:d.c,m:d.m})}
  guarda();S.matchplay[l.toLowerCase()]=j;if(d){S[k]={id:d.id,c:d.c,m:d.m||''};manda(k)}$('ed').hidden=true;manda('matchplay')};
@@ -543,7 +543,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231170000',nvV='';
+var VER='20261231164500',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
