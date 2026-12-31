@@ -7,10 +7,10 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 #esq{position:absolute;right:4.95%;top:4.05%;width:14%;height:auto;z-index:9}
 iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;transition:opacity .35s}</style></head><body><div id="esc"><img id="esq" src="../logos/palberdy-en-vivo.png?v=2" alt="Pal-Berdy, en vivo"></div>
 <script src="../vivo.js?v=5"></script>
-<script>/* PAGINA DE PRUEBA: datos simulados de la Copa (equipos de ejemplo), sin conexion a El control ni a Berdyscore */
-window.PBS_DB='db/';VIVO.escucha=function(){};
+<script>/* PAGINA DE PRUEBA: datos simulados de la Copa (equipos de ejemplo), sin conexion a El control ni a Berdyscore. ?grande=1 muestra el leaderboard grande */
+window.PBS_DB='db/';VIVO.escucha=function(){};var GR=/grande=1/.test(location.search);
 VIVO.mezcla=function(k,e){var r={},i;for(i in e)r[i]=e[i];if(k==='leaderboard'){r.modo='app';r.app={t:'my2ax3whf6pzh',f:'2027-01-09'};r.visible=true;r.mostrar=6}
- if(k==='nombre'||k==='matchplay'||k==='mini'||k==='tarjeta'||k==='tiro')r.visible=false;if(k==='hora')r.visible=true;return r};</script>
+ if(k==='nombre'||k==='matchplay'||k==='mini'||k==='tarjeta'||k==='tiro')r.visible=false;if(k==='hora')r.visible=true;if(k==='grande')r.visible=GR;return r};</script>
 <script src="../pbscore.js?v=10"></script>
 <script>
 /* Un solo enlace para la YoloBox: carga todos los overlays, uno encima de otro, con una sola conexion compartida.
@@ -18,7 +18,7 @@ VIVO.mezcla=function(k,e){var r={},i;for(i in e)r[i]=e[i];if(k==='leaderboard'){
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12'],['grande','../leaderboard-grande/?v=1']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;
@@ -38,7 +38,7 @@ O.map(function(o){return o[0]}).concat(['fotoA','fotoB']).forEach(function(k){VI
 window.PBTODO={une:function(w){var t={},v={},i;for(i in VIVO)v[i]=VIVO[i];w.addEventListener('pagehide',function(){L=L.filter(function(e){return e.t!==t})});
  v.escucha=function(k,f){L.push({k:k,f:f,t:t});if(VIVO.ult[k])w.setTimeout(function(){f(VIVO.ult[k])},0)};return v}};
 /* los que se encimarian se apartan y vuelven solos (El control usa la misma lista para decir "En espera") */
-var TAPA={matchplay:['leaderboard','tiro','mini','hoyo','nombre'],tarjeta:['leaderboard','tiro','matchplay','nombre'],tiro:['leaderboard']};
+var TAPA={grande:['leaderboard','tiro','mini','matchplay','hoyo','nombre','tarjeta'],matchplay:['leaderboard','tiro','mini','hoyo','nombre'],tarjeta:['leaderboard','tiro','matchplay','nombre'],tiro:['leaderboard']};
 function ordena(){for(var k in M){var m=M[k],t=Object.keys(TAPA).some(function(x){return M[x]&&M[x].on&&TAPA[x].indexOf(k)>=0}),v=m.on&&!t;
  if(v===m.v)continue;m.v=v;clearTimeout(m.h);if(v)m.f.style.visibility='visible';if(t||v)m.f.style.opacity=t?0:1;if(!v)(function(m){m.h=setTimeout(function(){m.f.style.visibility='hidden'},t?500:1200)})(m)}}
 /* lo que esta fuera del aire no se dibuja, para no cargar a la YoloBox */
@@ -48,7 +48,7 @@ function mira(m){var d,n;try{d=m.f.contentDocument;n=d&&(d.getElementById('barra
 O.forEach(function(o){if(sin.indexOf(o[0])>=0)return;var f=document.createElement('iframe'),m=M[o[0]]={f:f,u:o[1],t:Date.now(),ok:false,on:false};f.title=o[0];f.setAttribute('allowtransparency','true');f.onload=function(){m.ok=false;mira(m)};var j=AJ[o[0]];if(j){f.style.transformOrigin=j.x/19.2+'% '+j.y/10.8+'%';f.style.transform='translate('+(j.a||0)/19.2+'%,'+j.b/10.8+'%) scale('+j.s+')'}f.src=o[1];E.appendChild(f)});
 /* si alguno no cargo por mala senal, lo vuelve a pedir sin tocar los demas */
 setInterval(function(){for(var k in M){var m=M[k];if(!m.ok&&Date.now()-m.t>15000){m.t=Date.now();m.f.src=m.u+'?r='+m.t}}},5000);
-var dis=null;function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;x.onload=function(){try{var e=JSON.parse(x.responseText);if(x.status!==200)return;if(dis===null)dis=e.diseno;else if(dis!==e.diseno)location.replace(location.pathname+'?d='+encodeURIComponent(e.diseno)+(/fondo=1/.test(q)?'&fondo=1':'')+(sin[0]?'&sin='+sin.join():''))}catch(z){}};x.onloadend=function(){setTimeout(consulta,10000)};x.send()}
+var dis=null;function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;x.onload=function(){try{var e=JSON.parse(x.responseText);if(x.status!==200)return;if(dis===null)dis=e.diseno;else if(dis!==e.diseno)location.replace(location.pathname+'?d='+encodeURIComponent(e.diseno)+(/fondo=1/.test(q)?'&fondo=1':'')+(sin[0]?'&sin='+sin.join():'')+(GR?'&grande=1':''))}catch(z){}};x.onloadend=function(){setTimeout(consulta,10000)};x.send()}
 consulta();
 })();
 </script></body></html>
