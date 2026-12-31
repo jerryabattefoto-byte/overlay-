@@ -124,7 +124,7 @@ nav{justify-content:center;gap:8px}.aig{grid-template-columns:repeat(3,minmax(0,
 <div style="display:flex;justify-content:space-between;align-items:center"><h1 id="et"></h1><button id="ex">Cerrar</button></div>
 <h2 style="margin-top:14px">Mis jugadores</h2><div class="lb" id="el"></div><button class="w" id="ebm">Borrar jugadores</button>
 <label for="en">Nombre</label><input id="en" maxlength="40" autocomplete="off">
-<div class="g2 mt"><button id="ef" class="na">Subir foto</button><button id="ep">Pegar recorte</button></div><input type="file" id="ei" accept="image/*" hidden>
+<div class="g2 mt"><button id="ef" class="na">Subir foto</button><button id="ep">Pegar recorte</button></div><button class="w mt" id="eq" hidden>Quitar foto</button><input type="file" id="ei" accept="image/*" hidden>
 <p class="nota" id="eh"></p>
 <canvas id="ec" class="mt" width="600" height="480"></canvas><label for="ez">Tamaño (o usa dos dedos)</label><input type="range" id="ez" min="0" max="1000" aria-label="Tamaño de la foto">
 <button class="na w mt" id="eg" style="min-height:64px;font-size:19px">Usar este jugador</button><button class="w mt" id="eb" hidden>Borrar de mi lista</button>
@@ -221,7 +221,7 @@ function listaEd(){var L=$('el'),sg='';L.textContent='';L.className='lb'+(quita?
 $('ebm').onclick=function(){quita=!quita;listaEd()};
 function pintaEd(){var c=$('ec'),x=c.getContext('2d'),g=x.createLinearGradient(0,0,600,480),e=ed,vez=e.vez=(e.vez||0)+1;if(e.l==='A'){g.addColorStop(0,'#FFC04D');g.addColorStop(1,'#a86000')}else{g.addColorStop(0,'#4b5057');g.addColorStop(1,'#e9ebee')}
  function fin(im){if(vez!==e.vez)return;x.fillStyle=g;x.fillRect(0,0,600,480);if(im)im();x.fillStyle='rgba(15,16,17,.78)';x.beginPath();x.moveTo(0,0);x.lineTo(127,0);x.lineTo(43,480);x.lineTo(0,480);x.moveTo(557,0);x.lineTo(600,0);x.lineTo(600,480);x.lineTo(473,480);x.fill()}
- $('ez').disabled=!e.img;$('eb').hidden=!(edj&&edj.id);if(e.img){fin(function(){x.drawImage(e.img,e.x,e.y,e.img.width*e.s,e.img.height*e.s)});return}
+ $('ez').disabled=!e.img;$('eq').hidden=!(e.img||(edj&&(edj.d||edj.foto)));$('eb').hidden=!(edj&&edj.id);if(e.img){fin(function(){x.drawImage(e.img,e.x,e.y,e.img.width*e.s,e.img.height*e.s)});return}
  if(edj&&edj.d)FOTO.arma(edj.d,function(k){fin(k&&function(){x.drawImage(k,0,0,600,480)})});else if(edj&&/^fotos\//.test(edj.foto||''))FOTO.carga('../matchplay/'+edj.foto,function(i){fin(i&&function(){x.drawImage(i,0,0,600,480)})});else fin()}
 function abreImg(b){var u=URL.createObjectURL(b);FOTO.carga(u,function(i){if(!i){avisa('No pude abrir esa imagen.');return}var k=Math.min(1,1600/Math.max(i.width,i.height)),c=FOTO.lienzo(Math.round(i.width*k),Math.round(i.height*k)),x=c.getContext('2d'),p,w=c.width,h=c.height,a=w,o=h,z=0,q=0,tr=false,X,Y;x.drawImage(i,0,0,w,h);URL.revokeObjectURL(u);p=x.getImageData(0,0,w,h).data;
   for(Y=0;Y<h;Y+=3)for(X=0;X<w;X+=3)if(p[(Y*w+X)*4+3]>40){if(X<a)a=X;if(X>z)z=X;if(Y<o)o=Y;if(Y>q)q=Y}else tr=true;
@@ -246,6 +246,8 @@ $('eg').onclick=function(){var n=$('en').value.trim(),l=ed.l,k='foto'+l,j,d;if(!
  if(ed.img){d=codifica();d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j={nombre:n,foto:'vivo:'+d.id}}
  else{j={nombre:n,foto:n===edj.nombre||edj.d||edj.foto?edj.foto||'':''};d=edj.d;if(d&&(edj.id||MIOS.some(function(x){return x.id===d.id})))guardaJ({id:d.id,nombre:n,c:d.c,m:d.m})}
  guarda();S.matchplay[l.toLowerCase()]=j;if(d){S[k]={id:d.id,c:d.c,m:d.m||''};manda(k)}$('ed').hidden=true;manda('matchplay')};
+/* quitar la foto: el jugador sale con la silueta, en el marcador grande y en la vista previa */
+$('eq').onclick=function(){ed.img=null;edj={nombre:$('en').value,foto:'',d:null};$('eh').textContent='Sin foto. Toca Usar este jugador para que salga así.';pintaEd()};
 dos('eb','Toca otra vez para borrar',function(){if(edj&&edj.id){borraJ(edj.id);edj.id=null;listaEd();pintaEd()}});
 document.addEventListener('gesturestart',function(ev){ev.preventDefault()});
 
@@ -471,7 +473,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231053500',nvV='';
+var VER='20261231055000',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
