@@ -550,6 +550,6 @@ function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&locat
 $('nv').onclick=function(){if(Object.keys(cola).length||Object.keys(enviando).some(function(k){return enviando[k]})){avisa('Espera un segundo, estoy enviando un cambio.');return}salta(nvV)};
 document.addEventListener('visibilitychange',revisa);setInterval(revisa,120000);
 if(!window.VIVO||!window.crypto||!crypto.subtle){avisa('Este navegador no puede usar el control. Ábrelo en Safari o Chrome actualizado.')}
-else nueva().then(function(v){if(v&&salta(v))return;entra(location.hash.indexOf('#k=')===0?location.hash:lee('clave','')).then(function(ok){if(ok)inicia();else pantalla(false)})});
+else nueva().then(function(v){if(v&&salta(v))return;entra(location.hash.indexOf('#k=')===0?location.hash:lee('clave','')).then(function(ok){inicia()})});
 })();
-</script><script>setTimeout(function(){pantalla(true);inicia()},300)</script></body></html>
+</script></body></html>
