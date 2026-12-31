@@ -54,7 +54,7 @@ function mete(cl,e,otra){var a=e.modo==='app'?e.app:null,l,r,k;if(cl==='matchpla
  if(cl==='matchplay'){r=dat&&datM.filter(function(x){return x.id===a.id})[0];if(r){e.puntosA=r.pa;e.puntosB=r.pb;e.estado=r.estado}return e}
  if(!e.visible)return e;if(!dat)return null;l=deEvento(dat,a).filter(function(x){return x.hechos});
  e.torneo=a.t==='libre'?'Palberdy Golf':T[a.t]||(raiz()||window.PBS).torneo(a.t,a.n||'Palberdy Golf');
- if(cl==='leaderboard'){l=l.filter(function(x){return visto(x,a)});e.jugadores=l.map(function(x){var o={nombre:x.nombre,score:x.score,hoyo:x.hoyo};if(x.eq)o.sub=x.sub;return o});e.equipos=!!l.length&&l.every(function(x){return x.eq});if(e.equipos)e.mostrar=Math.min(9,Math.max(+e.mostrar||6,l.length));e.ronda=l.length&&l.every(function(x){return x.fin})?'Final':'En vivo';return e}
+ if(cl==='leaderboard'){l=l.filter(function(x){return visto(x,a)});e.jugadores=l.map(function(x){var o={nombre:x.nombre,score:x.score,hoyo:x.hoyo};if(x.eq)o.sub=x.sub;return o});e.equipos=!!l.length&&l.every(function(x){return x.eq});if(l.length&&l[0].club)e.club=l[0].club;if(e.equipos)e.mostrar=Math.min(9,Math.max(+e.mostrar||6,l.length));e.ronda=l.length&&l.every(function(x){return x.fin})?'Final':'En vivo';return e}
  r=l.filter(function(x){return x.k===a.k})[0]||(a.todos&&l[0]);if(!r)return null;for(k in{golpes:1,pares:1,score:1,hechos:1,ini:1,nombre:1,club:1,sub:1})e[k]=r[k];e.ronda=r.fin?'Final':'En vivo';return e}
 /* hoyo en vivo: mira el evento elegido en el leaderboard y el match elegido. k = a quien se sigue; vacio = el ultimo que marco, entre los que estan al aire */
 var HS={},HD={};
