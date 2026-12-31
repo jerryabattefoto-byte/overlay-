@@ -43,7 +43,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 .k.p{left:0;width:78px;font-size:44px}.k.p:after{content:"";position:absolute;right:0;top:16px;width:3px;height:46px;background:rgba(255,255,255,.3)}.lid .k.p:after{background:rgba(20,21,23,.4)}
 .k.n{left:98px;text-align:left!important}
 /* tiro alterno: nombre del equipo arriba y sus integrantes debajo */
-.f.eq span.k.n{line-height:60px}.f span.k.u{left:99px;top:44px;line-height:28px;text-align:left;font-weight:700;font-size:22px;letter-spacing:.6px;color:rgba(255,255,255,.66)}.f.lid span.k.u{color:rgba(20,21,23,.72)}.f:not(.eq) span.k.u{display:none}.k.h{left:436px;width:90px;font-size:38px;font-weight:700}
+.f.eq span.k.n{line-height:60px}.f span.k.u{left:99px;top:43px;line-height:28px;text-align:left;font-weight:700;font-size:24px;letter-spacing:.6px;color:rgba(255,255,255,.66)}.f.lid span.k.u{color:rgba(20,21,23,.72)}.f:not(.eq) span.k.u{display:none}.k.h{left:436px;width:90px;font-size:38px;font-weight:700}
 .sc{position:absolute;right:0;top:0;width:110px;height:78px;overflow:hidden;color:#141517}
 .sc b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:56px;line-height:80px}
 .sc.bajo b{color:#D3151C}
@@ -61,7 +61,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 <div id="h6"><span style="left:0;width:78px"><span class="r">Pos</span></span><span style="left:98px"><span class="r" id="tj">Jugador</span></span><span style="left:436px;width:90px"><span class="r">Hoyo</span></span><span style="left:530px;width:110px"><span class="r">Score</span></span></div>
 <div id="fi"></div></div></div></div>
 <script src="../vivo.js?v=5"></script>
-<script src="../pbscore.js?v=7"></script>
+<script src="../pbscore.js?v=8"></script>
 <script src="../cortina.js?v=1"></script>
 <script>
 /* Datos en estado.json: jugadores [{nombre, score, hoyo}] y mostrar (hasta 8). score: -5, 0 o 3 respecto al par. El orden, los empates (T2), "E" y el signo + se calculan solos. */
@@ -106,7 +106,7 @@ function llena(e,an){var J=(e.jugadores||[]).slice().map(function(j,i){return{no
  J.slice(0,m).forEach(function(j,i){var emp=J.some(function(o){return o!==j&&o.score===j.score}),k='_'+j.nombre,o=filas[k],nuevo=!o;if(nuevo){o=filas[k]=crea();o.f.style.top=(an?m:i)*82+'px';if(an)o.f.style.opacity=0;void o.f.offsetWidth}
   vistos[k]=1;o.f.style.top=i*82+'px';o.f.style.opacity=1;o.f.style.zIndex=20-i;o.f.className='f'+(j.pos===1?' lid':'')+(j.sub?' eq':'');o.in_.className='in '+(j.pos===1?'nar':'osc');
   if(!an){o.in_.style.animationDelay=(.36+i*.09)+'s'}
-  o.p.textContent=(emp?'T':'')+j.pos;if(j.sub){ajusta(o.n,j.nombre,42,330);ajusta(o.u,j.sub,22,330)}else{o.u.textContent='';ajusta(o.n,j.nombre,48,330)}o.h.textContent=hay(j.hoyo)?j.hoyo:'-';
+  o.p.textContent=(emp?'T':'')+j.pos;if(j.sub){ajusta(o.n,j.nombre,42,330);ajusta(o.u,j.sub,24,330)}else{o.u.textContent='';ajusta(o.n,j.nombre,48,330)}o.h.textContent=hay(j.hoyo)?j.hoyo:'-';
   var t=j.score===0?'E':j.score>0?'+'+j.score:String(j.score),v=o.s.lastChild?o.s.lastChild.textContent:null;o.s.className='sc bla'+(j.score<0?' bajo':'');
   if(an&&v!==null&&v!==t){o.fl.className='fl';void o.fl.offsetWidth;o.fl.className='fl si'}
   rueda(o.s,t,an&&!nuevo);if(!an)o.s.lastChild.style.animationDelay=(.62+i*.09)+'s'});
