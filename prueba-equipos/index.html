@@ -9,16 +9,16 @@ iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background
 <script src="../vivo.js?v=5"></script>
 <script>/* PAGINA DE PRUEBA: datos simulados de la Copa (equipos de ejemplo), sin conexion a El control ni a Berdyscore */
 window.PBS_DB='db/';VIVO.escucha=function(){};
-VIVO.mezcla=function(k,e){var r={},i;for(i in e)r[i]=e[i];if(k==='leaderboard'){r.modo='app';r.app={t:'my2ax3whf6pzh',f:'2027-01-09'};r.visible=true;r.mostrar=8}
+VIVO.mezcla=function(k,e){var r={},i;for(i in e)r[i]=e[i];if(k==='leaderboard'){r.modo='app';r.app={t:'my2ax3whf6pzh',f:'2027-01-09'};r.visible=true;r.mostrar=6}
  if(k==='nombre'||k==='matchplay'||k==='mini'||k==='tarjeta'||k==='tiro')r.visible=false;if(k==='hora')r.visible=true;return r};</script>
-<script src="../pbscore.js?v=8"></script>
+<script src="../pbscore.js?v=9"></script>
 <script>
 /* Un solo enlace para la YoloBox: carga todos los overlays, uno encima de otro, con una sola conexion compartida.
    Cada uno sigue teniendo su propia pagina y sus datos; aqui no hay que cambiar nada cuando se edita un overlay.
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=14'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=11'],['tarjeta','../tarjeta/?v=12']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;
