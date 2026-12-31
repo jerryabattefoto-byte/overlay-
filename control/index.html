@@ -117,7 +117,7 @@ nav{justify-content:center;gap:8px}.aig{grid-template-columns:repeat(3,minmax(0,
 <h2>Últimos nombres</h2><div id="rec"></div>
 <h2>Presentar equipos</h2><div class="sw"><span>Presentación del equipo</span><button data-v="equipo"></button></div>
 <label for="eqt">Torneo</label><input id="eqt" maxlength="60" autocomplete="off" placeholder="Copa José Massú de Golf">
-<button class="w mt" id="eqi">Traer equipos de Berdyscore</button><div id="eqs"></div><div id="eql"></div><button class="w mt" id="eq0">Nuevo equipo</button><div class="g2 mt"><button id="eqz">Borrar todos los equipos</button><button id="equ" disabled>Deshacer</button></div><p class="nota" id="eqno"></p>
+<button class="w mt" id="eqi">Traer equipos de Berdyscore</button><div id="eqs"></div><div id="eql"></div><button class="w mt" id="eq0">Nuevo equipo</button><div class="g2 mt"><button id="eqz">Borrar todos los equipos</button><button id="equ" disabled>Deshacer</button></div><button class="w mt" id="eqx2">Exportar equipos con fotos (archivo)</button><p class="nota" id="eqno"></p>
 </section>
 
 <section id="s-leaderboard" hidden>
@@ -307,6 +307,13 @@ function arrancaEq(){if(eqListo)return;if(!Object.keys(linea).some(function(k){r
  if(!lt&&fotosDe(EQS)>=fotosDe((r.d&&r.d.lista)||[])){pone('equipos_t',Date.now());subeEq();return}
  if(lt>r.t)subeEq()}
 var eqAtras=null;
+/* exporta la lista y las fotos en un archivo, para armar videos de presentacion */
+$('eqx2').onclick=function(){if(!EQS.length){avisa('No hay equipos para exportar.');return}var F={},n=0;EQS.forEach(function(t){t.j.forEach(function(j){var m=j.f&&MIOS.filter(function(x){return x.id===j.f})[0];if(m&&!F[m.id]){F[m.id]={c:m.c,m:m.m||''};n++}})});
+ var txt=JSON.stringify({torneo:$('eqt').value.trim(),lista:EQS,fotos:F}),nom='equipos-'+new Date().toISOString().slice(0,10)+'.json',f;
+ try{f=new File([txt],nom,{type:'application/json'})}catch(z){f=null}
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Equipos'}).catch(function(){})}
+ else{var a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000)}
+ avisa(EQS.length+' equipos y '+n+' fotos en el archivo.')};
 var eqzT=0;$('eqz').onclick=function(){var b=$('eqz');if(!b.getAttribute('data-s')){b.setAttribute('data-s',1);b.textContent='Toca otra vez';b.className='na';clearTimeout(eqzT);eqzT=setTimeout(function(){b.removeAttribute('data-s');b.textContent='Borrar todos los equipos';b.className=''},5000);return}clearTimeout(eqzT);b.removeAttribute('data-s');b.textContent='Borrar todos los equipos';b.className='';borraEqs()};
 function borraEqs(){if(!EQS.length&&!eqAtras)return;eqAtras=EQS.slice();if(S.equipo&&S.equipo.visible){S.equipo.visible=false;manda('equipo')}EQS=[];guardaEq();eqF='';pintaEq();$('equ').disabled=false;avisa('Equipos borrados en todos tus aparatos. Puedes deshacer.')}
 $('equ').onclick=function(){if(!eqAtras)return;EQS=eqAtras;eqAtras=null;guardaEq();eqF='';pintaEq();$('equ').disabled=true;avisa('Equipos recuperados.')};
@@ -577,7 +584,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231180000',nvV='';
+var VER='20261231182500',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
