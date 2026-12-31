@@ -244,11 +244,21 @@ function pintaEd(){var c=$('ec'),x=c.getContext('2d'),g=x.createLinearGradient(0
  function fin(im){if(vez!==e.vez)return;x.fillStyle=g;x.fillRect(0,0,600,480);if(im)im();x.fillStyle='rgba(15,16,17,.78)';x.beginPath();x.moveTo(0,0);x.lineTo(127,0);x.lineTo(43,480);x.lineTo(0,480);x.moveTo(557,0);x.lineTo(600,0);x.lineTo(600,480);x.lineTo(473,480);x.fill()}
  $('ez').disabled=!e.img;$('eq').hidden=!(e.img||(edj&&(edj.d||edj.foto)));$('eb').hidden=!(edj&&edj.id);if(e.img){fin(function(){x.drawImage(e.img,e.x,e.y,e.img.width*e.s,e.img.height*e.s)});return}
  if(edj&&edj.d)FOTO.arma(edj.d,function(k){fin(k&&function(){x.drawImage(k,0,0,600,480)})});else if(edj&&/^fotos\//.test(edj.foto||''))FOTO.carga('../../matchplay/'+edj.foto,function(i){fin(i&&function(){x.drawImage(i,0,0,600,480)})});else fin()}
-function abreImg(b){var u=URL.createObjectURL(b);FOTO.carga(u,function(i){if(!i){avisa('No pude abrir esa imagen.');return}var k=Math.min(1,1600/Math.max(i.width,i.height)),c=FOTO.lienzo(Math.round(i.width*k),Math.round(i.height*k)),x=c.getContext('2d'),p,w=c.width,h=c.height,a=w,o=h,z=0,q=0,tr=false,X,Y;x.drawImage(i,0,0,w,h);URL.revokeObjectURL(u);p=x.getImageData(0,0,w,h).data;
+/* abre la foto. En iPad/iPhone las fotos muy grandes (48 MP, HEIC) a veces se dibujan en blanco: se revisa y se vuelve a leer ya achicada */
+function plana(x,w,h){var p=x.getImageData(0,0,w,h).data,n=0,lo=255,hi=0,al=0,X,Y,v,d=Math.max(1,Math.floor(Math.min(w,h)/60));for(Y=0;Y<h;Y+=d)for(X=0;X<w;X+=d){v=(Y*w+X)*4;if(p[v+3]>40){al++;v=p[v]*.3+p[v+1]*.59+p[v+2]*.11;if(v<lo)lo=v;if(v>hi)hi=v}n++}return al===0||hi-lo<8}
+function abreImg(b){var u=URL.createObjectURL(b),hecho=false;$('eh').textContent='Abriendo la foto...';
+ function usa(i,iw,ih,otra){var k=Math.min(1,1600/Math.max(iw,ih)),c=FOTO.lienzo(Math.max(1,Math.round(iw*k)),Math.max(1,Math.round(ih*k))),x=c.getContext('2d'),w=c.width,h=c.height;if(!x){otra();return}
+  try{x.drawImage(i,0,0,w,h)}catch(e){otra();return}if(plana(x,w,h)){otra();return}hecho=true;URL.revokeObjectURL(u);lista(c,x,w,h)}
+ function reduce(i,iw,ih,otra){if(!window.createImageBitmap){otra();return}var k=Math.min(1,1600/Math.max(iw||1600,ih||1600));
+  createImageBitmap(b,iw?{resizeWidth:Math.round(iw*k),resizeHeight:Math.round(ih*k),resizeQuality:'high'}:undefined).then(function(m){usa(m,m.width,m.height,otra)},function(){if(iw)createImageBitmap(b).then(function(m){usa(m,m.width,m.height,otra)},otra);else otra()})}
+ function falla(){if(hecho)return;URL.revokeObjectURL(u);$('eh').textContent='';avisa('No pude leer esa foto en este aparato. Prueba con Pegar recorte, o haz una captura de pantalla de la foto y súbela.')}
+ FOTO.carga(u,function(i){if(!i){reduce(null,0,0,falla);return}var iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;
+  if(iw*ih>12e6)reduce(i,iw,ih,function(){usa(i,iw,ih,falla)});else usa(i,iw,ih,function(){reduce(i,iw,ih,falla)})})}
+function lista(c,x,w,h){var p=x.getImageData(0,0,w,h).data,a=w,o=h,z=0,q=0,tr=false,X,Y;
   for(Y=0;Y<h;Y+=3)for(X=0;X<w;X+=3)if(p[(Y*w+X)*4+3]>40){if(X<a)a=X;if(X>z)z=X;if(Y<o)o=Y;if(Y>q)q=Y}else tr=true;
   if(z<=a||q<=o){avisa('La imagen está vacía.');return}ed.img=c;ed.min=.15*Math.min(600/w,480/h);ed.max=8*Math.max(600/w,480/h);
   if(tr){ed.s=Math.max(486/(z-a),470/(q-o));ed.y=16-o*ed.s}else{ed.s=Math.max(600/w,480/h);ed.y=(480-h*ed.s)*.2}ed.x=300-(a+z)/2*ed.s;
-  edj={nombre:$('en').value,foto:'',d:null};desl();pintaEd();$('eh').textContent=tr?'Se acomodó solo. Si hace falta, muévelo con el dedo.':'La foto tiene fondo. Puedes usarla así, o recortarla en Fotos y pegarla aquí.';$('ec').scrollIntoView({block:'center'})})}
+  edj={nombre:$('en').value,foto:'',d:null};desl();pintaEd();$('eh').textContent=tr?'Se acomodó solo. Si hace falta, muévelo con el dedo.':'La foto tiene fondo. Puedes usarla así, o recortarla en Fotos y pegarla aquí.';$('ec').scrollIntoView({block:'center'})}
 function desl(){$('ez').value=1000*Math.log(ed.s/ed.min)/Math.log(ed.max/ed.min)}
 function zoom(s,cx,cy){s=Math.max(ed.min,Math.min(ed.max,s));ed.x=cx-(cx-ed.x)*s/ed.s;ed.y=cy-(cy-ed.y)*s/ed.s;ed.s=s}
 $('ez').oninput=function(){if(!ed.img)return;zoom(ed.min*Math.pow(ed.max/ed.min,$('ez').value/1000),300,200);pintaEd()};
@@ -262,9 +272,9 @@ $('ec').addEventListener('pointermove',function(ev){var o=ptr[ev.pointerId],n,I=
 ['pointerup','pointercancel'].forEach(function(t){$('ec').addEventListener(t,function(ev){delete ptr[ev.pointerId]})});
 function codifica(){var W=720,H=576,k=1.2,A=FOTO.lienzo(W,H),B=FOTO.lienzo(W,H),a=A.getContext('2d'),b=B.getContext('2d'),e=ed,p,o,i,tr=false,q=.86,c,m;b.imageSmoothingQuality=a.imageSmoothingQuality='high';b.drawImage(e.img,e.x*k,e.y*k,e.img.width*e.s*k,e.img.height*e.s*k);
  a.fillStyle='rgb('+FOTO.FON+','+FOTO.FON+','+FOTO.FON+')';a.fillRect(0,0,W,H);a.drawImage(B,0,0);p=b.getImageData(0,0,W,H);o=p.data;for(i=0;i<o.length;i+=4){if(o[i+3]<250)tr=true;o[i]=o[i+1]=o[i+2]=o[i+3];o[i+3]=255}
- if(tr){b.putImageData(p,0,0);m=B.toDataURL('image/jpeg',.8)}do{c=A.toDataURL('image/jpeg',q);q-=.12}while(c.length>120000&&q>.3);return{c:c,m:m||''}}
+ if(tr){b.putImageData(p,0,0);m=B.toDataURL('image/jpeg',.8)}do{c=A.toDataURL('image/jpeg',q);q-=.12}while(c.length>120000&&q>.3);if(plana(a,W,H)&&!tr)return null;return{c:c,m:m||''}}
 $('eg').onclick=function(){if(typeof ed.eq==='number'){eqFoto();return}var n=$('en').value.trim(),l=ed.l,k='foto'+l,j,d;if(!n){avisa('Escribe el nombre del jugador.');return}
- if(ed.img){d=codifica();d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j={nombre:n,foto:'vivo:'+d.id}}
+ if(ed.img){d=codifica();if(!d){avisa('No pude preparar esa foto. Prueba con otra o con Pegar recorte.');return}d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j={nombre:n,foto:'vivo:'+d.id}}
  else{j={nombre:n,foto:n===edj.nombre||edj.d||edj.foto?edj.foto||'':''};d=edj.d;if(d&&(edj.id||MIOS.some(function(x){return x.id===d.id})))guardaJ({id:d.id,nombre:n,c:d.c,m:d.m})}
  guarda();S.matchplay[l.toLowerCase()]=j;if(d){S[k]={id:d.id,c:d.c,m:d.m||''};manda(k)}$('ed').hidden=true;manda('matchplay')};
 /* quitar la foto: el jugador sale con la silueta, en el marcador grande y en la vista previa */
@@ -304,7 +314,7 @@ $('eq0').onclick=function(){abreEq(null)};
 /* foto de un jugador del equipo: usa el mismo editor de fotos de Match */
 function abreEdE(k){var j=eqE.t.j[k];ed={l:'E',img:null,s:1,x:0,y:0,eq:k};edj={nombre:j.nombre,foto:j.f?'vivo:'+j.f:'',d:j.f?datosFoto('vivo:'+j.f,'-'):null,id:j.f&&MIOS.some(function(x){return x.id===j.f})?j.f:null};$('et').textContent='Foto del jugador';$('en').value=j.nombre;$('eh').textContent='Sube un PNG transparente y se acomoda solo. Si no lo tienes: en Fotos, mantén el dedo sobre la persona, toca Copiar y aquí Pegar recorte.';$('ed').hidden=false;$('ed').scrollTop=0;quita=false;listaEd();pintaEd()}
 function eqFoto(){var j=eqE.t.j[ed.eq],n=$('en').value.trim(),d;if(!n){avisa('Escribe el nombre del jugador.');return}
- if(ed.img){d=codifica();d.id=idN();guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j.f=d.id}
+ if(ed.img){d=codifica();if(!d){avisa('No pude preparar esa foto. Prueba con otra o con Pegar recorte.');return}d.id=idN();guardaJ({id:d.id,nombre:n,c:d.c,m:d.m});j.f=d.id}
  else if(edj&&edj.d){d=edj.d;if(!MIOS.some(function(x){return x.id===d.id}))guardaJ({id:d.id,nombre:n,c:d.c,m:d.m||''});j.f=d.id}else j.f='';
  j.nombre=n;$('ed').hidden=true;ed.eq=null;pintaEqE()}
 /* traer los equipos de un torneo de Berdyscore (solo lectura) */
@@ -543,7 +553,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20261231172000',nvV='';
+var VER='20261231173000',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
