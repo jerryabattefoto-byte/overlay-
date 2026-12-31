@@ -5,6 +5,8 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 #esc{position:absolute;overflow:hidden}
 /* esquina fija: siempre visible, por encima de todo y sin interruptor (decision del usuario) */
 #esq{position:absolute;right:4.95%;top:4.05%;width:14%;height:auto;z-index:9}
+/* al abrir, los graficos esperan a que llegue lo que esta al aire en El control, para no mostrar un instante lo guardado en los archivos */
+body.carga iframe{visibility:hidden!important}
 iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;transition:opacity .35s}</style></head><body><div id="esc"><img id="esq" src="../logos/palberdy-en-vivo.png?v=2" alt="Pal-Berdy, en vivo"></div>
 <script src="../vivo.js?v=5"></script>
 <script src="../pbscore.js?v=10"></script>
@@ -30,6 +32,7 @@ var AJ={hoyo:{x:112,y:64,s:.62,b:-8,a:-14},nombre:{x:118,y:996,s:.6,b:8,a:-20},h
  /* aqui el leaderboard va sin su logo, porque la esquina ya lo tiene */
  CSS={leaderboard:'#h1,#h2,#h3{display:none!important}#h4{left:0!important;width:640px!important;border-radius:6px 6px 0 0!important}#h4 span{margin-left:26px!important}'};
 /* todas las claves se registran al inicio; los mensajes se reparten a cada overlay */
+document.body.className+=' carga';var lis=false;function suelta(){if(lis)return;lis=true;document.body.className=document.body.className.replace(' carga','')}setTimeout(suelta,4500);VIVO.escucha('hora',function(){},function(ok){if(ok)setTimeout(suelta,1500)});
 O.map(function(o){return o[0]}).concat(['fotoA','fotoB']).forEach(function(k){VIVO.escucha(k,function(x){L.slice().forEach(function(e){if(e.k===k)try{e.f(x)}catch(z){}})})});
 window.PBTODO={une:function(w){var t={},v={},i;for(i in VIVO)v[i]=VIVO[i];w.addEventListener('pagehide',function(){L=L.filter(function(e){return e.t!==t})});
  v.escucha=function(k,f){L.push({k:k,f:f,t:t});if(VIVO.ult[k])w.setTimeout(function(){f(VIVO.ult[k])},0)};return v}};

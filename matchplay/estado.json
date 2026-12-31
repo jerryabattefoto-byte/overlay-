@@ -1,15 +1,15 @@
 {
  "diseno": 12,
- "visible": true,
+ "visible": false,
  "torneo": "Pal-Berdy Match Play",
  "ronda": "Semifinal",
  "a": {
-  "nombre": "Andrés Espinosa",
-  "foto": "fotos/andres-espinosa.webp"
+  "nombre": "",
+  "foto": ""
  },
  "b": {
-  "nombre": "Diego Albuja",
-  "foto": "fotos/diego-albuja.webp"
+  "nombre": "",
+  "foto": ""
  },
  "puntosA": 0,
  "puntosB": 0,
