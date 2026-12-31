@@ -68,11 +68,11 @@ html,body{background:#9aa0a6}
 <script>
 var SIL='<svg viewBox="0 0 430 392" preserveAspectRatio="xMidYMax meet"><path fill="#8d939a" d="M215 58C171 58 149 90 151 139C145 140 142 149 144 161C146 176 151 186 158 188C164 213 179 231 195 239V261C189 271 171 279 139 287C79 301 43 321 33 359L27 400H403L397 359C387 321 351 301 291 287C259 279 241 271 235 261V239C251 231 266 213 272 188C279 186 284 176 286 161C288 149 285 140 279 139C281 90 259 58 215 58Z"/></svg>';
 var D={};try{D=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(z){}
-var E=D.equipos||[],nav='<nav><button>Aire</button><button>Match</button><button aria-current="true" style="background:#FFA300;color:#141517">Equipos</button><button>Hoyo</button><button>Nombre</button><button>Líderes</button></nav>';
+var E=D.equipos||[],nav='<nav><button>Aire</button><button>Match</button><button>Hoyo</button><button>Tiro</button><button aria-current="true" style="background:#FFA300;color:#141517">Nombre</button><button>Líderes</button></nav>';
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 var a='<div class="tf"><main><div id="top"><h1>El control</h1><div id="con" class="ok">Conectado</div></div>'+
- '<div class="sw"><span>Presentación del equipo</span><button aria-pressed="true" style="background:#46c46b;color:#0c1a10">Al aire</button></div>'+
- '<button class="w mt">Traer equipos de Berdyscore</button><h2>Equipos</h2>'+
+ '<p class="nota" style="margin-top:0">Pestaña Nombre, debajo de la barra del nombre</p><h2 style="margin-top:10px">Presentar equipos</h2><div class="sw"><span>Presentación del equipo</span><button aria-pressed="true" style="background:#46c46b;color:#0c1a10">Al aire</button></div>'+
+ '<button class="w mt">Traer equipos de Berdyscore</button>'+
  E.slice(0,3).map(function(e,i){return'<div class="eqc"><h3>'+esc(e.nombre)+'</h3><div class="fs">'+e.jugadores.map(function(j){return'<span><i class="av">'+SIL+'</i>'+esc(j)+'</span>'}).join('')+'</div><div class="g2"><button class="'+(i?'na':'on')+'">'+(i?'Presentar':'Al aire')+'</button><button>Editar</button></div></div>'}).join('')+
  '</main>'+nav+'</div>';
 var e=E[0]||{nombre:'',jugadores:[]};
