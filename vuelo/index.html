@@ -11,12 +11,13 @@ body.aire #esq,body.aire #m,body.solo #m{display:none}body.solo{background:#111}
 #h{visibility:hidden;position:absolute;left:104px;bottom:66px;height:74px;display:flex;transform:skewX(-10deg);overflow:hidden;border-radius:5px}
 #h>div{height:74px;line-height:75px;font-size:46px;overflow:hidden}#h span{display:block;transform:skewX(10deg);padding:0 30px}
 #h1,#h3{background:linear-gradient(#3a3d41 0,#232528 48%,#141517 52%,#1d1f21 100%);color:#fff}#h2{background:linear-gradient(#FFB733 0,#FFA300 50%,#F08C00 100%);color:#141517}#h3{font-weight:700;font-size:34px!important}
+#h3.ad{background:linear-gradient(#fff 0,#fff 52%,#dfe2e4 100%);color:#141517;font-weight:800;font-size:46px!important}#h3.ad span{animation:ad .45s cubic-bezier(.12,.86,.2,1) both}@keyframes ad{0%{transform:skewX(10deg) translateY(105%)}100%{transform:skewX(10deg)}}
 #w i{position:absolute;top:0;left:-260px;width:2440px;height:1080px;visibility:hidden;will-change:transform}#w i:before{content:"";position:absolute;top:0;bottom:0;width:900px;opacity:var(--e);right:100%;background:linear-gradient(270deg,var(--c),transparent)}
 #m{position:absolute;left:104px;top:56px;padding:14px 24px;background:rgba(16,17,18,.86);color:#fff;font-size:34px;line-height:44px;font-weight:700;border-radius:6px;white-space:pre}
 </style></head><body><div id="lienzo"><div id="c"></div><div id="h"><div id="h1"><span></span></div><div id="h2"><span></span></div><div id="h3"><span>Simulación del tiro</span></div></div>
 <div id="w"><i style="background:linear-gradient(#FFC04D,#FFA300 50%,#E88600);--c:rgba(255,163,0,.7)"></i><i style="background:linear-gradient(#fff,#dfe3e6);--c:rgba(255,255,255,.55)"></i><i style="background:linear-gradient(#3b3f43,#232629 48%,#141517 52%,#202326);--c:rgba(24,26,28,.75)"></i></div>
 <img id="esq" src="../logos/palberdy-en-vivo.png?v=2" alt=""><div id="m">Preparando el hoyo...</div></div>
-<script src="../mapa.js?v=1"></script>
+<script src="../mapa.js?v=2"></script>
 <script>
 /* Vuelo del tiro en 3D, a pantalla completa. Tres usos:
    ?aire=1  dentro del overlay completo: espera la orden de El control {visible,h,hoyo,de,a,c,alto,tee,bandera} y vuela una sola vez por cada h
@@ -39,14 +40,14 @@ function img(s){return new Promise(function(r,f){var i=new Image();i.onload=func
 function cl(x){return Math.min(1,Math.max(0,x))}function en(x){return 1-Math.pow(1-cl(x),4)}function sa(x){return Math.pow(cl(x),3.2)}
 function barrido(t,cs){var c;cs.forEach(function(x){if(Math.abs(t-x)<.8)c=x});for(var i=0;i<3;i++){var w=W[i],x=-4200,e=0;if(c!==undefined){var u=t-c,a=(u+.52-i*.07)/.4,b=(u-.10-(2-i)*.06)/.4;if(b>0){x=3600*sa(b);e=cl(b*3)}else{x=-3600*(1-en(a));e=1-cl(a*1.15)}if(a<=0||b>=1)x=-4200}w.style.visibility=x<-4100?'hidden':'visible';w.style.transform='translateX('+x+'px) skewX(-10deg)';w.style.setProperty('--e',e)}}
 var carga=null;
-function motor(){return carga||(carga=new Promise(function(r,f){var s=document.createElement('script');s.src='vuelo.js?v=6';s.onload=r;s.onerror=function(){f(new Error('No cargó el motor 3D'))};document.body.appendChild(s)}).then(function(){return Promise.all([img('palberdy.png'),img('berdyscore.svg'),document.fonts.load('800 46px BC'),document.fonts.load('700 34px BC')])}).then(function(r){lg={pb:r[0],bs:r[1]}}).catch(function(e){carga=null;throw e}))}
+function motor(){return carga||(carga=new Promise(function(r,f){var s=document.createElement('script');s.src='vuelo.js?v=7';s.onload=r;s.onerror=function(){f(new Error('No cargó el motor 3D'))};document.body.appendChild(s)}).then(function(){return Promise.all([img('palberdy.png'),img('berdyscore.svg'),document.fonts.load('800 46px BC'),document.fonts.load('700 34px BC')])}).then(function(r){lg={pb:r[0],bs:r[1]}}).catch(function(e){carga=null;throw e}))}
 function mapa(h){return mapas[h]?Promise.resolve(mapas[h]):fetch('../mapas/'+parseInt(h,10)+'.json').then(function(r){if(!r.ok)throw new Error('Ese hoyo no tiene mapa');return r.json()}).then(function(m){return mapas[h]=m})}
 function suelta(){$('c').style.visibility=$('h').style.visibility='hidden';barrido(9,[]);if(V){try{V.cierra()}catch(z){}V=null}$('c').innerHTML=''}
 function nv(){var chico=L.getBoundingClientRect().width*(window.devicePixelRatio||1);return!fijo&&(SOLO||innerWidth<700)?3:nivel}
 /* d: el tiro; fin(datos) al terminar; falla(error) */
 function vuela(d,fin,falla){var k=++turno;corre=true;suelta();
  Promise.all([mapa(d.hoyo),motor()]).then(function(r){if(k!==turno)return;var m=r[0],n=nv(),o={},x,cv=document.createElement('canvas');for(x in NV[n])o[x]=NV[n][x];o.bandera=MAPA.punto(d.bandera);$('c').appendChild(cv);
-  V=VUELO.crea(cv,m,lg,o);var w=n===3?Math.min(o.w,Math.max(480,Math.round(L.getBoundingClientRect().width*(window.devicePixelRatio||1)))):o.w;V.medida(w,Math.round(w*9/16));I=V.tiro({de:d.de,a:d.a,c:d.c,alto:d.alto,tee:d.tee});
+  V=VUELO.crea(cv,m,lg,o);var w=n===3?Math.min(o.w,Math.max(480,Math.round(L.getBoundingClientRect().width*(window.devicePixelRatio||1)))):o.w;V.medida(w,Math.round(w*9/16));I=V.tiro({de:d.de,a:d.a,c:d.c,alto:d.alto,tee:d.tee,en:d.en});$('h3').className='';$('h3').firstChild.textContent='Simulación del tiro';
   $('h1').firstChild.textContent='Hoyo '+m.hoyo;$('h2').firstChild.textContent='Par '+m.par;
   /* se dibujan unas vistas a escondidas para que no haya tirones al salir, y de paso se mide el equipo */
   var gl=cv.getContext('webgl2'),px=new Uint8Array(4),a=0;[0,.35,.6,1,.2,.45,.7,0].forEach(function(x,i){if(i===4)a=performance.now();V.pinta(I.total*x);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)});a=(performance.now()-a)/4;
@@ -55,6 +56,7 @@ function vuela(d,fin,falla){var k=++turno;corre=true;suelta();
    (function paso(ms){if(k!==turno)return;var t=(performance.now()-ini)/1000,F=I.total,on=t>=0&&t<F;ms=performance.now();
     try{$('c').style.visibility=on?'visible':'hidden';if(on){V.pinta(t);if(!ult)t0=ms;else{c0++;peor=Math.max(peor,ms-ult)}ult=ms;if(c0%12===0&&c0)dice((res='Fluidez: '+Math.round(c0*1000/(ms-t0))+' cuadros por segundo')+'\nDetalle '+NOM[n])}}catch(e){para();falla(e);return}
     var q=en((t-.75)/.5)*(1-sa((t-F+.75)/.3));$('h').style.visibility=q>0?'visible':'hidden';$('h').style.clipPath='inset(0 '+(100-100*q)+'% 0 0)';barrido(t,[0,F]);
+    if(I.adentro&&t>I.adentro+.12&&!$('h3').className){$('h3').firstChild.textContent='¡Adentro!';$('h3').className='ad'}
     if(t>=F&&L.className)L.className='';
     if(t<F+.75){requestAnimationFrame(paso);return}
     var f=c0?c0*1000/(ult-t0):0;if(!fijo&&n<3){if(f<24&&nivel<2){nivel++;tope=nivel}else if(f>=28&&nivel>tope&&peor<150)nivel--;guarda()}
@@ -74,7 +76,7 @@ if(AIRE){/* ordenes de El control */
  consulta();VV.escucha('vuelo',junta)};
  var s=document.createElement('script');s.src='../vivo.js?v=5';s.onload=function(){VV=window.VIVO;arranca()};document.body.appendChild(s);
  /* deja el motor descargado (sin ejecutarlo) para que el primer vuelo salga rapido */
- if(innerWidth>900)setTimeout(function(){fetch('vuelo.js?v=6').then(function(r){return r.text()}).catch(function(){})},6000)}
+ if(innerWidth>900)setTimeout(function(){fetch('vuelo.js?v=7').then(function(r){return r.text()}).catch(function(){})},6000)}
 else if(SOLO){var avisa=function(x){try{parent.postMessage({vuelo:x},location.origin)}catch(z){}};
  try{vuela(JSON.parse(decodeURIComponent((/[?&]t=([^&]+)/.exec(q)||[])[1])),function(){avisa('fin')},function(e){avisa('falla: '+(e&&e.message||e))})}catch(e){avisa('falla: '+e.message)}}
 else{var T=[{hoyo:2,de:[0,0],a:[14,-800],c:1,alto:1,tee:1},{hoyo:1,de:[-1,1],a:[52,-690],c:1,alto:1,tee:1}],n=0;

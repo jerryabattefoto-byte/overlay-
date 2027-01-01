@@ -34,7 +34,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 .sale #b{animation:sa .4s cubic-bezier(.6,0,.8,.3) both}@keyframes sa{0%{transform:none}100%{transform:translateX(640px)}}
 </style></head><body>
 <div id="lienzo"><div id="b"><div id="hd"><div id="hh" class="osc"><span class="r"></span></div><div id="hp" class="nar"><span class="r"></span></div></div><div id="pn"><svg id="mp" preserveAspectRatio="xMidYMid meet"></svg></div></div></div>
-<script src="../mapa.js?v=1"></script>
+<script src="../mapa.js?v=2"></script>
 <script src="../vivo.js?v=5"></script>
 <script>
 /* Datos en estado.json: hoyo (debe existir ../mapas/N.json), salida, bandera [x,y] o null, tiros [{j:"A" o "B", x, y, c}].
@@ -67,12 +67,14 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60p
 })();
 var mapas={},vez=0,cuadro=0;
 function carga(h,f){h=parseInt(h,10)||0;if(mapas[h])return f(mapas[h]);var x=new XMLHttpRequest();x.open('GET','../mapas/'+h+'.json');x.onload=function(){try{if(x.status===200){mapas[h]=JSON.parse(x.responseText);f(mapas[h])}}catch(z){}};x.send()}
-function vuela(g,d,j,dest,listo){var p=MAPA.linea(g,d,j),l=p[2].getTotalLength(),b=MAPA.bola(g,dest,j),t0=0,T=Math.max(900,Math.min(2100,l*2.1));
+function vuela(g,d,j,dest,en){var p=MAPA.linea(g,d,j),l=p[2].getTotalLength(),b=MAPA.bola(g,dest,j),t0=0,T=Math.max(900,Math.min(2100,l*2.1));
  p.forEach(function(x){x.setAttribute('stroke-dasharray',l+' '+(l+60));x.setAttribute('stroke-dashoffset',l+30)});b.setAttribute('visibility','hidden');
  function paso(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,1.9),q=p[2].getPointAtLength(l*e),s=1+.75*Math.sin(Math.PI*e);
   p.forEach(function(x){x.setAttribute('stroke-dashoffset',l*(1-e))});b.setAttribute('visibility','visible');b.setAttribute('transform','translate('+q.x+' '+q.y+') scale('+s+')');
-  if(k<1)cuadro=requestAnimationFrame(paso);else{b.setAttribute('transform','translate('+dest[0]+' '+dest[1]+')');onda(g,dest,j)}}
+  if(k<1)cuadro=requestAnimationFrame(paso);else{b.setAttribute('transform','translate('+dest[0]+' '+dest[1]+')');if(en)cae(g,b,dest,j);else onda(g,dest,j)}}
  cuadro=requestAnimationFrame(paso)}
+/* entro: la bola se hunde en el hoyo, sale una onda y queda el hoyo marcado */
+function cae(g,b,p,j){var t0=0;cuadro=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/320);b.setAttribute('transform','translate('+p[0]+' '+p[1]+') scale('+(1-k*k)+')');if(k<1){cuadro=requestAnimationFrame(f);return}if(b.parentNode)b.parentNode.removeChild(b);MAPA.bola(g,p,j,1);onda(g,p,j)})}
 function onda(g,p,j){var c=MAPA.el(g,'circle',{cx:p[0],cy:p[1],r:26,fill:'none',stroke:j==='B'?'#fff':'#FFB733','stroke-width':9}),t0=0;
  cuadro=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/700);c.setAttribute('r',26+80*k);c.setAttribute('opacity',1-k);if(k<1)cuadro=requestAnimationFrame(f);else if(c.parentNode)c.parentNode.removeChild(c)})}
 function llena(e,an){var yo=++vez,antes=an&&actual&&String(actual.hoyo)===String(e.hoyo)?(actual.tiros||[]):null,T=(e.tiros||[]).filter(function(t){return MAPA.punto([t.x,t.y])});
@@ -81,7 +83,7 @@ function llena(e,an){var yo=++vez,antes=an&&actual&&String(actual.hoyo)===String
  carga(e.hoyo,function(m){if(yo!==vez)return;cancelAnimationFrame(cuadro);ajusta($('hp').firstChild,'Par '+m.par,56,130);
   var c=MAPA.base($('mp'),m,e),ult={};T.forEach(function(t,i){ult[t.j]=i});
   T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.linea(c.tiros,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j)});
-  T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.bola(c.arriba,[t.x,t.y],t.j)});
-  if(nuevo){var i=T.length-1,t=T[i];setTimeout(function(){if(yo===vez)vuela(c.arriba,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j,[t.x,t.y])},an?250:1100)}})}
+  T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.bola(c.arriba,[t.x,t.y],t.j,t.en)});
+  if(nuevo){var i=T.length-1,t=T[i];setTimeout(function(){if(yo===vez)vuela(c.arriba,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j,[t.x,t.y],t.en)},an?250:1100)}})}
 })();
 </script></body></html>
