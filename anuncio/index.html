@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anuncio</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 100%)}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;visibility:hidden}
+.entra,.sale{visibility:visible!important}
+#c,#f{position:absolute;left:0;top:476px;width:1920px;height:576px;display:none}
+.v #c,.q #f{display:block}
+.q #f{animation:en .7s cubic-bezier(.12,.86,.2,1) both}@keyframes en{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+.sale #c,.sale #f{transition:opacity .35s;opacity:0}
+video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01}
+</style></head><body><div id="lienzo"><canvas id="c"></canvas><img id="f" alt=""></div>
+<script src="../vivo.js?v=5"></script>
+<script>
+/* Anuncio de una sola pasada. El control manda {visible:true,h:<ms>}; cada h distinto lo lanza una vez y se apaga solo.
+   El video trae arriba el color y abajo la mascara: un WebGL minimo los une, y asi la transparencia funciona igual en la YoloBox y en el iPhone.
+   Si el equipo no puede reproducir el video, sale la pantalla de cierre quieta (cierre.webp) por 9 segundos. */
+(function(){
+var q=location.search,$=function(i){return document.getElementById(i)},L=$('lienzo'),C=$('c'),VV=window.VIVO||{mezcla:function(k,e){return e},escucha:function(){}},ue=null,dis=null,ult=null,ini=Date.now(),turno=0,V=null,gl=null,pr=null,DUR=14500,t0=0,corre=false,W=1920,A=576;
+if(/fondo=1/.test(q))document.body.className='fondo';
+function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
+addEventListener('resize',escala);setInterval(escala,1500);escala();
+$('f').src='cierre.webp?v=1';
+/* se baja completo antes de usarlo: asi no se corta a la mitad por mala senal y se puede repetir */
+var baja=false;function prepara(){if(!V){V=document.createElement('video');V.muted=true;V.defaultMuted=true;V.playsInline=true;V.setAttribute('muted','');V.setAttribute('playsinline','');L.appendChild(V)}
+ if(baja||V.src)return V;baja=true;var mp=V.canPlayType('video/mp4; codecs="avc1.640028"'),x=new XMLHttpRequest();x.open('GET','berdyscore.'+(mp?'mp4':'webm')+'?v=1');x.responseType='blob';x.timeout=60000;
+ x.onload=function(){if(x.status===200&&x.response&&x.response.size>1e5){V.src=URL.createObjectURL(new Blob([x.response],{type:mp?'video/mp4':'video/webm'}));V.preload='auto';V.load();if(pide){var p=pide;pide=null;p()}}};x.onloadend=function(){baja=false};x.send();return V}
+var pide=null;
+/* la YoloBox lo descarga de una vez para que salga al instante; en un telefono, solo cuando se usa */
+if(innerWidth>900||window.parent===window)setTimeout(prepara,2500);
+function motor(){if(gl&&!gl.isContextLost())return true;if(gl&&gl.isContextLost())return false;var r=Math.min(1,Math.max(.25,L.getBoundingClientRect().width*(window.devicePixelRatio||1)/W));C.width=Math.round(W*r);C.height=Math.round(A*r);
+ gl=C.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+ pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,clamp(u.y,.001,.999)*576./880.)).rgb;float a=texture2D(t,vec2(clamp(u.x,.001,.999)*.5,(584.+clamp(u.y,.003,.997)*288.)/880.)).r;a=clamp((a-.012)/.976,0.,1.);gl_FragColor=vec4(min(c,vec3(a)),a);}'));
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(x){gl.texParameteri(gl.TEXTURE_2D,x[0],x[1])});return true}
+function pinta(){gl.viewport(0,0,C.width,C.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,V);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function limpia(){if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}}
+function fin(k){if(k!==turno)return;corre=false;turno++;L.className='';try{V&&V.pause()}catch(z){}limpia()}
+function quieta(k){if(k!==turno)return;try{V&&V.pause()}catch(z){}L.className='';void L.offsetWidth;L.className='entra q';setTimeout(function(){if(k===turno){L.className='sale q';setTimeout(function(){fin(k)},400)}},9000)}
+function lanza(){var k=++turno,ok=false,ua=-1,listo=false;corre=true;t0=Date.now();L.className='';
+ try{ok=motor()}catch(z){ok=false}if(!ok){quieta(k);return}limpia();prepara();
+ function va(){if(k!==turno)return;try{V.currentTime=0}catch(z){}V.onended=function(){fin(k)};V.onerror=function(){if(k===turno&&!listo)quieta(k)};
+  var p;try{p=V.play()}catch(z){}if(p&&p.catch)p.catch(function(){if(k===turno&&!listo)quieta(k)});
+  (function cuadro(){if(k!==turno||/q/.test(L.className))return;try{if(V.readyState>=2&&V.currentTime!==ua){ua=V.currentTime;pinta();if(ua>0&&!listo){listo=true;L.className='entra v'}}}catch(z){quieta(k);return}requestAnimationFrame(cuadro)})()}
+ if(V.src)va();else pide=va;
+ setTimeout(function(){if(k===turno&&!listo){pide=null;quieta(k)}},7000);
+ setTimeout(function(){fin(k)},DUR+14000)}
+function para(){if(!corre)return;var k=++turno;corre=false;L.className=L.className.replace('entra','sale');setTimeout(function(){if(k===turno){L.className='';try{V&&V.pause()}catch(z){}limpia()}},400)}
+function junta(){if(!ue)return;if(dis===null)dis=ue.diseno;else if(dis!==ue.diseno&&!corre){location.replace(location.pathname+'?d='+encodeURIComponent(ue.diseno)+(/fondo=1/.test(q)?'&fondo=1':''));return}
+ var e=VV.mezcla('anuncio',ue),h=+e.h||0;
+ if(!e.visible){if(corre&&Date.now()-t0<DUR-1200)para();ult=ult||h;return}
+ if(h===ult)return;ult=h;
+ /* al abrir la pagina no se repite un anuncio que ya paso */
+ if(Date.now()-ini<7000&&Math.abs(Date.now()-h)>6000)return;lanza()}
+function consulta(){var x=new XMLHttpRequest();x.open('GET','estado.json?_='+Date.now());x.timeout=6000;x.onload=function(){try{if(x.status!==200)return;ue=JSON.parse(x.responseText);junta()}catch(z){}};x.onloadend=function(){setTimeout(consulta,8000)};x.send()}
+consulta();VV.escucha('anuncio',junta);window.ANUNCIO={lanza:lanza,para:para};if(/demo=1/.test(q))setTimeout(lanza,1500);
+})();
+</script></body></html>
