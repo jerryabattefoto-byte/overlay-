@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba de sonido</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}body{font-family:-apple-system,system-ui,sans-serif;color:#fff}
+#c{position:absolute;left:5vw;bottom:8vh;background:#17181a;border-left:1vw solid #FFA300;padding:2.2vw 3vw;border-radius:.6vw;min-width:46vw}
+h1{font-size:2.9vw;margin:0 0 1.2vw}p{font-size:2.1vw;margin:.6vw 0;display:flex;justify-content:space-between;gap:3vw}b{color:#b9bdc2}b.si{color:#46c46b}b.no{color:#ff6b6b}p.ya span{color:#FFA300;font-weight:700}</style></head><body>
+<div id="c"><h1>Prueba de sonido</h1><p id="p1"><span>1. Barrido</span><b>esperando</b></p><p id="p2"><span>2. Golpe de palo</span><b>esperando</b></p></div>
+<script>
+/* dos formas de sonar, para saber cual acepta el equipo */
+var $=function(i){return document.getElementById(i)},X=window.AudioContext||window.webkitAudioContext,cx=X?new X():null,bu=null,au=new Audio('palo.mp3');au.preload='auto';
+function di(p,t,c){var b=$(p).lastElementChild;b.textContent=t;b.className=c}
+function ya(p){['p1','p2'].forEach(function(q){$(q).className=q===p?'ya':''})}
+if(cx)fetch('barrido.mp3').then(function(r){return r.arrayBuffer()}).then(function(a){cx.decodeAudioData(a,function(b){bu=b},function(){di('p1','no se pudo leer','no')})}).catch(function(){di('p1','no cargó','no')});else di('p1','no disponible','no');
+function uno(){ya('p1');if(!cx||!bu)return;try{var r=cx.resume();r&&r.catch&&r.catch(function(){})}catch(e){}
+ setTimeout(function(){if(cx.state!=='running'){di('p1','bloqueado','no');return}var s=cx.createBufferSource();s.buffer=bu;s.connect(cx.destination);s.start();di('p1','sonando','si')},120)}
+function dos(){ya('p2');au.currentTime=0;var r=au.play();if(r&&r.then)r.then(function(){di('p2','sonando','si')},function(){di('p2','bloqueado','no')});else di('p2','sonando','si')}
+['pointerdown','touchend','click'].forEach(function(e){addEventListener(e,function(){if(cx)cx.resume()})});
+setTimeout(function c(){uno();setTimeout(dos,3000);setTimeout(c,6500)},1500);
+</script></body></html>
