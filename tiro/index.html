@@ -32,9 +32,10 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 .entra #hh{animation:ancho .4s cubic-bezier(.2,.85,.2,1) both;transform-origin:0 50%}.entra #hp{animation:ancho .35s .28s cubic-bezier(.2,.85,.2,1) both;transform-origin:0 50%}
 .entra #pn{animation:der .55s .12s cubic-bezier(.12,.86,.2,1) both}.entra #mp{animation:ap .4s .5s linear both}
 .sale #b{animation:sa .4s cubic-bezier(.6,0,.8,.3) both}@keyframes sa{0%{transform:none}100%{transform:translateX(640px)}}
+#jj{position:absolute;right:100%;bottom:14px;margin-right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}#jj div{display:flex;height:66px;line-height:67px;font-size:46px;color:#fff;transform:skewX(-10deg);border-radius:5px;overflow:hidden;animation:ap .35s linear both}#jj i{width:18px}#jj span{padding:0 24px}.entra #jj{animation:ap .4s .6s linear both}
 </style></head><body>
-<div id="lienzo"><div id="b"><div id="hd"><div id="hh" class="osc"><span class="r"></span></div><div id="hp" class="nar"><span class="r"></span></div></div><div id="pn"><svg id="mp" preserveAspectRatio="xMidYMid meet"></svg></div></div></div>
-<script src="../mapa.js?v=2"></script>
+<div id="lienzo"><div id="b"><div id="hd"><div id="hh" class="osc"><span class="r"></span></div><div id="hp" class="nar"><span class="r"></span></div></div><div id="pn"><svg id="mp" preserveAspectRatio="xMidYMid meet"></svg><div id="jj"></div></div></div></div>
+<script src="../mapa.js?v=3"></script>
 <script src="../vivo.js?v=5"></script>
 <script>
 /* Datos en estado.json: hoyo (debe existir ../mapas/N.json), salida, bandera [x,y] o null, tiros [{j:"A" o "B", x, y, c}].
@@ -75,11 +76,14 @@ function vuela(g,d,j,dest,en){var p=MAPA.linea(g,d,j),l=p[2].getTotalLength(),b=
  cuadro=requestAnimationFrame(paso)}
 /* entro: la bola se hunde en el hoyo, sale una onda y queda el hoyo marcado */
 function cae(g,b,p,j){var t0=0;cuadro=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/320);b.setAttribute('transform','translate('+p[0]+' '+p[1]+') scale('+(1-k*k)+')');if(k<1){cuadro=requestAnimationFrame(f);return}if(b.parentNode)b.parentNode.removeChild(b);MAPA.bola(g,p,j,1);onda(g,p,j)})}
-function onda(g,p,j){var c=MAPA.el(g,'circle',{cx:p[0],cy:p[1],r:26,fill:'none',stroke:j==='B'?'#fff':'#FFB733','stroke-width':9}),t0=0;
+function onda(g,p,j){var c=MAPA.el(g,'circle',{cx:p[0],cy:p[1],r:26,fill:'none',stroke:MAPA.color(j),'stroke-width':9}),t0=0;
  cuadro=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/700);c.setAttribute('r',26+80*k);c.setAttribute('opacity',1-k);if(k<1)cuadro=requestAnimationFrame(f);else if(c.parentNode)c.parentNode.removeChild(c)})}
+/* nombres de los que ya tiraron, con el color de su bola */
+function quienes(e,T){var c=$('jj'),n=e.nom||{},L=['A','B','C','D'].filter(function(j){return n[j]&&T.some(function(t){return t.j===j})}),s=JSON.stringify(L.map(function(j){return[j,n[j]]}));if(c.getAttribute('data-s')===s)return;c.setAttribute('data-s',s);c.textContent='';
+ L.forEach(function(j){var d=document.createElement('div'),i=document.createElement('i'),x=document.createElement('span'),r=document.createElement('b');d.className='osc';i.style.background=j==='A'?'#FFA300':MAPA.color(j);r.className='r';r.textContent=String(n[j]).slice(0,18);x.appendChild(r);d.appendChild(i);d.appendChild(x);c.appendChild(d)})}
 function llena(e,an){var yo=++vez,antes=an&&actual&&String(actual.hoyo)===String(e.hoyo)?(actual.tiros||[]):null,T=(e.tiros||[]).filter(function(t){return MAPA.punto([t.x,t.y])});
  var nuevo=antes?T.length>antes.length:T.length>0;
- ajusta($('hh').firstChild,'Hoyo '+e.hoyo,56,190);
+ quienes(e,T);ajusta($('hh').firstChild,'Hoyo '+e.hoyo,56,190);
  carga(e.hoyo,function(m){if(yo!==vez)return;cancelAnimationFrame(cuadro);ajusta($('hp').firstChild,'Par '+m.par,56,130);
   var c=MAPA.base($('mp'),m,e),ult={};T.forEach(function(t,i){ult[t.j]=i});
   T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.linea(c.tiros,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j)});
