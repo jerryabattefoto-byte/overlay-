@@ -455,12 +455,14 @@ function nomJ(){var n={};JJ.forEach(function(j){n[j]=nomD(j)});return n}
 function salTiro(e){return e.tiros.length?e.salida:$('sal').value}
 function pintaTiro(){if(!mapa)return;var e=eTiro(),T=e.tiros||[],s=salTiro(e),g;$('tth').textContent='Hoyo '+mapa.hoyo;$('tt').textContent=(tr.modo==='bandera'?'Toca dónde va la bandera':'Toca dónde cayó la bola');
  capa=MAPA.base($('map'),mapa,{salida:s,bandera:e.bandera});vista();
- T.forEach(function(t,i){MAPA.linea(capa.tiros,MAPA.curva(MAPA.desde(mapa,s,T,t.j,i),[t.x,t.y],t.c),t.j)});T.forEach(function(t){chico(MAPA.bola(capa.arriba,[t.x,t.y],t.j,t.en))});if(zo.s>1){chico(capa.bandera);[].forEach.call(capa.tiros.querySelectorAll('path'),function(q){q.setAttribute('stroke-width',q.getAttribute('stroke-width')/zo.s)})}
+ T.forEach(function(t,i){MAPA.linea(capa.tiros,MAPA.curva(MAPA.desde(mapa,s,T,t.j,i),[t.x,t.y],t.c),t.j)});T.forEach(function(t){chico(MAPA.bola(capa.arriba,[t.x,t.y],t.j,t.en))});if(zo.s>1){hoyoG(capa.bandera);[].forEach.call(capa.tiros.querySelectorAll('path'),function(q){q.setAttribute('stroke-width',q.getAttribute('stroke-width')/zo.s)})}
  if(tr.p){g=MAPA.el(capa.arriba,'g',{opacity:.95});MAPA.el(g,'path',{d:MAPA.curva(MAPA.desde(mapa,s,T,tr.j),tr.p,tr.c),fill:'none',stroke:MAPA.color(tr.j),'stroke-width':9/zo.s,'stroke-dasharray':22/zo.s+' '+16/zo.s});MAPA.el(g,'circle',{cx:tr.p[0],cy:tr.p[1],r:74/zo.s,fill:'#fff','fill-opacity':.2,stroke:'#fff','stroke-width':5/zo.s});chico(MAPA.bola(g,tr.p,tr.j,tr.en))}if(!tr.p)tr.en=false;$('enh').setAttribute('aria-pressed',tr.en);$('enh').className='w mt'+(tr.en?' bl':'');$('enh').textContent=tr.en?'Entró al hoyo: listo para lanzar':'Entró al hoyo';
  todos('[data-j]',function(b){var j=b.getAttribute('data-j');b.textContent=nomD(j)||j;b.setAttribute('aria-label',nomD(j)||'Jugador '+j);b.setAttribute('aria-pressed',j===tr.j)});todos('[data-c]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-c')===tr.c)});
  todos('[data-al]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-al')===tr.al)});var hv=!!(tr.p||T.length);$('vul').disabled=$('vup').disabled=!hv;$('vul').style.opacity=$('vup').style.opacity=hv?1:.45;$('vul').classList.toggle('qt',!!S.vuelo.visible);$('vul').textContent=S.vuelo.visible?'Quitar el vuelo':tr.p||!T.length?'Ver vuelo':'Ver vuelo del último tiro';$('lan').disabled=!tr.p;$('lan').style.opacity=tr.p?1:.45;$('tde').disabled=$('tbo').disabled=!T.length;$('mba').setAttribute('aria-pressed',tr.modo==='bandera');$('mba').className='w mt'+(tr.modo==='bandera'?' bl':'');$('mba').textContent=tr.modo==='bandera'?'Listo, bandera puesta':'Mover la bandera'}
 /* acercamiento: solo en este aparato, no cambia lo que sale al aire */
 var zo={s:1,x:0,y:0},ZM=30,dd={},gz=null;
+/* el hoyo crece con el acercamiento (la bola no), para poder medir contra el */
+function hoyoG(o){var r=Math.pow(zo.s,-.4),q=Math.pow(zo.s,-.72);[].forEach.call(o.children,function(e){if(e.tagName==='circle'){e.setAttribute('r',8*r);e.setAttribute('stroke','#fff');e.setAttribute('stroke-width',5/zo.s)}else{e.setAttribute('transform','scale('+q+')')}})}
 function chico(o){if(zo.s>1)o.setAttribute('transform',o.getAttribute('transform')+' scale('+1/zo.s+')')}
 function vista(){var v=mapa.vb,w=v[2]/zo.s,q=v[3]/zo.s;zo.x=Math.max(v[0],Math.min(v[0]+v[2]-w,zo.x));zo.y=Math.max(v[1],Math.min(v[1]+v[3]-q,zo.y));$('map').setAttribute('viewBox',[zo.x,zo.y,w,q].join(' '));$('zt').hidden=$('zn').hidden=zo.s<=1.01;$('zm').disabled=zo.s>=ZM}
 function enMapa(x,y){var c=$('map').getScreenCTM(),p=$('map').createSVGPoint();p.x=x;p.y=y;p=p.matrixTransform(c.inverse());return[p.x,p.y]}
@@ -689,7 +691,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20270102185125',nvV='';
+var VER='20270102185557',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
