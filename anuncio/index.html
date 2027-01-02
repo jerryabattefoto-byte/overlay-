@@ -21,7 +21,7 @@ if(/fondo=1/.test(q))document.body.className='fondo';
 function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080);L.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
 addEventListener('resize',escala);setInterval(escala,1500);escala();
 /* un video por anunciante; estado.cual dice cual sale */
-var AN={berdyscore:{c:'cierre.webp?v=1'},thepitch:{c:'cierre-thepitch.webp?v=1'}},cu='berdyscore';
+var AN={berdyscore:{c:'cierre.webp?v=1'},thepitch:{c:'cierre-thepitch.webp?v=1'},youtube:{c:'cierre-youtube.webp?v=1'}},cu='berdyscore';
 $('f').src=AN[cu].c;
 /* se baja completo antes de usarlo: asi no se corta a la mitad por mala senal y se puede repetir */
 function prepara(k){var o=AN[k=k||cu],V=o.v;if(!V){V=o.v=document.createElement('video');V.muted=true;V.defaultMuted=true;V.playsInline=true;V.setAttribute('muted','');V.setAttribute('playsinline','');L.appendChild(V)}
@@ -29,7 +29,7 @@ function prepara(k){var o=AN[k=k||cu],V=o.v;if(!V){V=o.v=document.createElement(
  x.onload=function(){if(x.status===200&&x.response&&x.response.size>1e5){V.src=URL.createObjectURL(new Blob([x.response],{type:mp?'video/mp4':'video/webm'}));V.preload='auto';V.load();if(pide&&k===cu){var p=pide;pide=null;p()}}};x.onloadend=function(){o.baja=false};x.send();return V}
 var pide=null;
 /* la YoloBox lo descarga de una vez para que salga al instante; en un telefono, solo cuando se usa */
-if(innerWidth>900||window.parent===window){setTimeout(function(){prepara('berdyscore')},2500);setTimeout(function(){prepara('thepitch')},9000)}
+if(innerWidth>900||window.parent===window){setTimeout(function(){prepara('berdyscore')},2500);setTimeout(function(){prepara('thepitch')},9000);setTimeout(function(){prepara('youtube')},15000)}
 function motor(){if(gl&&!gl.isContextLost())return true;if(gl&&gl.isContextLost())return false;var r=Math.min(1,Math.max(.25,L.getBoundingClientRect().width*(window.devicePixelRatio||1)/W));C.width=Math.round(W*r);C.height=Math.round(A*r);
  gl=C.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
  function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
