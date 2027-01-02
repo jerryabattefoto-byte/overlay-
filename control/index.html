@@ -455,15 +455,15 @@ function pintaTiro(){if(!mapa)return;var e=eTiro(),T=e.tiros||[],s=salTiro(e),g;
  todos('[data-j]',function(b){var j=b.getAttribute('data-j');b.textContent=nomD(j)||j;b.setAttribute('aria-label',nomD(j)||'Jugador '+j);b.setAttribute('aria-pressed',j===tr.j)});todos('[data-c]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-c')===tr.c)});
  todos('[data-al]',function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-al')===tr.al)});var hv=!!(tr.p||T.length);$('vul').disabled=$('vup').disabled=!hv;$('vul').style.opacity=$('vup').style.opacity=hv?1:.45;$('vul').classList.toggle('qt',!!S.vuelo.visible);$('vul').textContent=S.vuelo.visible?'Quitar el vuelo':tr.p||!T.length?'Ver vuelo':'Ver vuelo del último tiro';$('lan').disabled=!tr.p;$('lan').style.opacity=tr.p?1:.45;$('tde').disabled=$('tbo').disabled=!T.length;$('mba').setAttribute('aria-pressed',tr.modo==='bandera');$('mba').className='w mt'+(tr.modo==='bandera'?' bl':'');$('mba').textContent=tr.modo==='bandera'?'Listo, bandera puesta':'Mover la bandera'}
 /* acercamiento: solo en este aparato, no cambia lo que sale al aire */
-var zo={s:1,x:0,y:0},ZM=8,dd={},gz=null;
+var zo={s:1,x:0,y:0},ZM=30,dd={},gz=null;
 function chico(o){if(zo.s>1)o.setAttribute('transform',o.getAttribute('transform')+' scale('+1/zo.s+')')}
 function vista(){var v=mapa.vb,w=v[2]/zo.s,q=v[3]/zo.s;zo.x=Math.max(v[0],Math.min(v[0]+v[2]-w,zo.x));zo.y=Math.max(v[1],Math.min(v[1]+v[3]-q,zo.y));$('map').setAttribute('viewBox',[zo.x,zo.y,w,q].join(' '));$('zt').hidden=$('zn').hidden=zo.s<=1.01;$('zm').disabled=zo.s>=ZM}
 function enMapa(x,y){var c=$('map').getScreenCTM(),p=$('map').createSVGPoint();p.x=x;p.y=y;p=p.matrixTransform(c.inverse());return[p.x,p.y]}
 /* deja el punto m del mapa debajo de la pantalla x,y con acercamiento n */
 function lleva(m,x,y,n){var q;zo.s=Math.max(1,Math.min(ZM,n));vista();q=enMapa(x,y);zo.x+=m[0]-q[0];zo.y+=m[1]-q[1];vista()}
 function boton(f){return function(){if(!mapa)return;var b=$('map').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;lleva(tr.p&&zo.s<1.01?tr.p:enMapa(x,y),x,y,zo.s*f);pintaTiro()}}
-$('zm').onclick=boton(1.8);$('zn').onclick=boton(1/1.8);$('zt').onclick=function(){zo.s=1;pintaTiro()};
-function toca(p){var v=mapa.vb;p=[Math.round(Math.max(v[0],Math.min(v[0]+v[2],p[0]))),Math.round(Math.max(v[1],Math.min(v[1]+v[3],p[1])))];
+$('zm').onclick=boton(2);$('zn').onclick=boton(.5);$('zt').onclick=function(){zo.s=1;pintaTiro()};
+function toca(p){var v=mapa.vb;p=[Math.round(10*Math.max(v[0],Math.min(v[0]+v[2],p[0])))/10,Math.round(10*Math.max(v[1],Math.min(v[1]+v[3],p[1])))/10];
  if(tr.modo==='bandera')tomaTiro().bandera=p;else{tr.p=p;tr.en=false}pintaTiro()}
 function tomaTiro(){var e=eTiro();if(e!==S.tiro)S.tiro=e;return e}
 /* un toque marca; un dedo sobre la bola la mueve; un dedo en otro lado mueve el mapa; dos dedos acercan */
@@ -684,7 +684,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20270102180007',nvV='';
+var VER='20270102180619',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
