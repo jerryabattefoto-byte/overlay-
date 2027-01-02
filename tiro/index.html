@@ -35,7 +35,7 @@ body.fondo{background:linear-gradient(#9fb8c4 0,#c9d3cf 42%,#5d7f4c 43%,#36582f 
 #jj{position:absolute;right:100%;bottom:14px;margin-right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}#jj div{display:flex;height:66px;line-height:67px;font-size:46px;color:#fff;transform:skewX(-10deg);border-radius:5px;overflow:hidden;animation:ap .35s linear both}#jj i{width:18px}#jj span{padding:0 24px}.entra #jj{animation:ap .4s .6s linear both}
 </style></head><body>
 <div id="lienzo"><div id="b"><div id="hd"><div id="hh" class="osc"><span class="r"></span></div><div id="hp" class="nar"><span class="r"></span></div></div><div id="pn"><svg id="mp" preserveAspectRatio="xMidYMid meet"></svg><div id="jj"></div></div></div></div>
-<script src="../mapa.js?v=3"></script>
+<script src="../mapa.js?v=4"></script>
 <script src="../vivo.js?v=5"></script>
 <script>
 /* Datos en estado.json: hoyo (debe existir ../mapas/N.json), salida, bandera [x,y] o null, tiros [{j:"A" o "B", x, y, c}].
@@ -85,7 +85,7 @@ function llena(e,an){var yo=++vez,antes=an&&actual&&String(actual.hoyo)===String
  var nuevo=antes?T.length>antes.length:T.length>0;
  quienes(e,T);ajusta($('hh').firstChild,'Hoyo '+e.hoyo,56,190);
  carga(e.hoyo,function(m){if(yo!==vez)return;cancelAnimationFrame(cuadro);ajusta($('hp').firstChild,'Par '+m.par,56,130);
-  var c=MAPA.base($('mp'),m,e),ult={};T.forEach(function(t,i){ult[t.j]=i});
+  var c=MAPA.base($('mp'),m,e,MAPA.fuera(m,T)),ult={};T.forEach(function(t,i){ult[t.j]=i});
   T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.linea(c.tiros,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j)});
   T.forEach(function(t,i){if(nuevo&&i===T.length-1)return;MAPA.bola(c.arriba,[t.x,t.y],t.j,t.en)});
   if(nuevo){var i=T.length-1,t=T[i];setTimeout(function(){if(yo===vez)vuela(c.arriba,MAPA.curva(MAPA.desde(m,e.salida,T,t.j,i),[t.x,t.y],t.c),t.j,[t.x,t.y],t.en)},an?250:1100)}})}
