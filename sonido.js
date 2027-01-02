@@ -23,8 +23,8 @@ function toca(n,k,ya){var t=T[n];if(!t||(!ya&&(!A.on||A.g[t[0]]===false)))return
  if(PRIM)plano(function(){despierta();setTimeout(web,60)});
  else if(cx&&cx.state==='running'&&B[n])web();else{despierta();setTimeout(function(){web(plano)},80)}}
 /* vuelo: el motor avisa en que segundo va; I trae los tiempos del tiro */
-function vuelo(I,putt){var F=I.total,a=I.vuela[0],b=I.vuela[1],L=[[-.3,'cortina',.8],/* palo y bunker traen el swing antes del impacto */I.deArena?[a-.15,'bunker',1]:putt?[a,'putt',1]:[a-.2,'palo',1],[F-.33,'cortina',.8]];
- if(!putt){if(I.agua)L.push([b,'agua',1]);else if(I.arena)L.push([b,'arena',1]);else{L.push([b,'pique',1]);var r=I.quieta-b;if(r>1.2)L.push([b+r*.3,'pique',.5],[b+r*.47,'pique',.25],[b+r*.57,'pique',.12])}}
+function vuelo(I,putt){var F=I.total,a=I.vuela[0],b=I.vuela[1],L=[[-.3,'cortina',.8],/* palo y bunker traen el swing antes del impacto */I.deArena?[a-.15,'bunker',1]:putt?[a,'putt',1]:[a-.2,'palo',I.tipo==='chip'?.4:1],[F-.33,'cortina',.8]];
+ if(!putt){if(I.agua)L.push([b,'agua',1]);else if(I.arena)L.push([b,'arena',1]);else{L.push([b,'pique',I.tipo==='chip'?.35:1]);var r=I.quieta-b;if(r>1.2&&I.tipo!=='chip')L.push([b+r*.3,'pique',.5],[b+r*.47,'pique',.25],[b+r*.57,'pique',.12])}}
  if(I.adentro)L.push([I.adentro+.08,'hoyo',1]);
  return function(t){L=L.filter(function(x){if(t<x[0])return true;if(t-x[0]<.4)toca(x[1],x[2]);return false})}}
 window.PBSON={ajusta:ajusta,carga:carga,toca:toca,vuelo:vuelo,despierta:despierta,log:[],via:'',estado:function(){return cx?cx.state:'sin audio'}};

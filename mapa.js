@@ -9,8 +9,8 @@ function curva(a,b,c){var x=b[0]-a[0],y=b[1]-a[1],k=.17*(c||0);return'M'+a[0]+' 
 function tee(m,s){return m.tees[s]||m.tees.Blancas}
 /* cada jugador sigue desde donde quedo su bola */
 function desde(m,s,tiros,j,hasta){var o=tee(m,s);(tiros||[]).slice(0,hasta).forEach(function(t){if(t.j===j)o=[t.x,t.y]});return o}
-function linea(g,d,j){var c=COL[j]||COL.A,o={fill:'none','stroke-linecap':'round',d:d};
- var s=el(g,'path',o),b=el(g,'path',o),l=el(g,'path',o);s.setAttribute('stroke','#000');s.setAttribute('stroke-opacity','.32');s.setAttribute('stroke-width',22);s.setAttribute('transform','translate(5 9)');
+function linea(g,d,j,tp){var c=COL[j]||COL.A,o={fill:'none','stroke-linecap':'round',d:d};
+ var s=el(g,'path',o),b=el(g,'path',o),l=el(g,'path',o);s.setAttribute('stroke','#000');s.setAttribute('stroke-opacity','.32');s.setAttribute('stroke-width',22);s.setAttribute('transform',tp==='putt'?'translate(1 2)':tp?'translate(3 5)':'translate(5 9)');
  b.setAttribute('stroke',c[1]);b.setAttribute('stroke-width',21);l.setAttribute('stroke',c[0]);l.setAttribute('stroke-width',13);return[s,b,l]}
 /* en: la bola entro al hoyo; en vez de la bola queda el hoyo marcado con el color del jugador */
 function bola(g,p,j,en){var c=COL[j]||COL.A,o=el(g,'g',{transform:'translate('+p[0]+' '+p[1]+')'});if(en){el(o,'circle',{r:24,fill:'#141517','fill-opacity':.85,stroke:c[0],'stroke-width':8});el(o,'path',{d:'M-10 1l7 8 13-16',fill:'none',stroke:'#fff','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'});return o}el(o,'circle',{cx:4,cy:8,r:24,fill:'#000',opacity:.35});el(o,'circle',{r:25,fill:c[0],stroke:'#141517','stroke-width':j==='B'?5:0});el(o,'circle',{r:18,fill:'#fff',stroke:'#c4c8cc','stroke-width':2});return o}
