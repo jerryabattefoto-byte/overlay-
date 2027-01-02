@@ -11,14 +11,14 @@ body.carga iframe{visibility:hidden!important}
 iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;transition:opacity .35s}</style></head><body><div id="esc"><img id="esq" src="../logos/palberdy-en-vivo.png?v=2" alt="Pal-Berdy, en vivo"></div>
 <script src="../vivo.js?v=5"></script>
 <script src="../pbscore.js?v=10"></script>
-<script src="../sonido.js?v=1"></script>
+<script src="../sonido.js?v=2"></script>
 <script>
 /* Un solo enlace para la YoloBox: carga todos los overlays, uno encima de otro, con una sola conexion compartida.
    Cada uno sigue teniendo su propia pagina y sus datos; aqui no hay que cambiar nada cuando se edita un overlay.
    Opciones: ?fondo=1 (fondo de prueba)  ?sin=tiro,nombre (deja fuera esos) */
 (function(){
 var q=location.search,sin=((/[?&]sin=([\w,]+)/.exec(q)||[])[1]||'').split(','),M={},L=[],
- O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/?v=2'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=12'],['tarjeta','../tarjeta/?v=12'],['grande','../leaderboard-grande/?v=3'],['equipo','../equipo/?v=4'],['anuncio','../anuncio/?v=1'],['vuelo','../vuelo/?aire=1&v=19']];
+ O=[['hora','../hora/?v=2'],['hoyo','../hoyo/?v=8'],['leaderboard','../leaderboard/?v=15'],['tiro','../tiro/?v=2'],['mini','../matchplay-mini/?v=11'],['nombre','../'],['matchplay','../matchplay/?v=12'],['tarjeta','../tarjeta/?v=12'],['grande','../leaderboard-grande/?v=3'],['equipo','../equipo/?v=4'],['anuncio','../anuncio/?v=1'],['vuelo','../vuelo/?aire=1&v=20']];
 if(/fondo=1/.test(q))document.body.className='fondo';
 /* escenario 16:9 centrado, para que las medidas valgan en cualquier pantalla */
 var E=document.getElementById('esc');var ult='',esca=1;
@@ -43,9 +43,10 @@ var TAPA={vuelo:['leaderboard','grande','equipo','tarjeta','matchplay','mini','h
 function ordena(){for(var k in M){var m=M[k],t=Object.keys(TAPA).some(function(x){return M[x]&&M[x].on&&TAPA[x].indexOf(k)>=0}),v=m.on&&!t;
  if(v===m.v)continue;m.v=v;clearTimeout(m.h);if(v)m.f.style.visibility='visible';if(t||v)m.f.style.opacity=t?0:1;if(!v)(function(m){m.h=setTimeout(function(){m.f.style.visibility='hidden'},t?500:1200)})(m)}}
 /* lo que esta fuera del aire no se dibuja, para no cargar a la YoloBox */
+function PRB(){['cortina','palo','punto'].forEach(function(n,i){setTimeout(function(){PBSON.toca(n,1,true)},i*1500)})}
 /* sonidos: solo en la transmision (con ?fondo=1, que es la vista previa de El control, no suena). Nada suena al abrir la pagina */
 var SUENA=window.PBSON&&!/fondo=1/.test(q),nace=Date.now();
-if(SUENA){PBSON.carga();VIVO.escucha('sonido',function(x){PBSON.ajusta(x.d)})}
+if(SUENA){PBSON.carga();var pru=0;VIVO.escucha('sonido',function(x){PBSON.ajusta(x.d);/* boton Probar en la YoloBox */var p=+x.d.p||0;if(p>pru&&Math.abs(Date.now()-p)<60000&&Date.now()-nace>2500)PRB();pru=Math.max(pru,p)})}
 function suena(m,c){if(!SUENA||!lis||Date.now()-nace<5000||m.f.title==='vuelo'){m.c=c;return}var a=m.c||'';m.c=c;
  if(/cortina/.test(c)){if(!/cortina|entra/.test(a)&&!tapado(m))PBSON.toca('cortina')}
  else if(/entra/.test(c)){if(!/entra/.test(a)&&!tapado(m))PBSON.toca(m.f.title==='anuncio'?'cortina':'entra')}
