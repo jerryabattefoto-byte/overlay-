@@ -190,7 +190,7 @@ button{min-height:42px;font-size:15px}input,select{height:42px}label{margin:7px 
 <div id="av" role="alert" hidden></div>
 <button id="nv" class="na" hidden style="position:fixed;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:30;min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.6)">Hay una versión nueva. Toca para actualizar</button>
 <script src="../vivo.js?v=6"></script>
-<script src="../sonido.js?v=2"></script>
+<script src="../sonido.js?v=3"></script>
 <script src="../mapa.js?v=2"></script>
 <script src="../foto.js?v=1"></script>
 <script src="../pbscore.js?v=10"></script>
@@ -629,7 +629,7 @@ $('soo').onclick=function(){S.sonido.on=S.sonido.on===false;mandaSon()};
 todos('[data-sv]',function(b){b.onclick=function(){S.sonido.vol=+b.getAttribute('data-sv');mandaSon();if(window.PBSON)PBSON.toca('entra',1,true)}});
 todos('[data-sg]',function(b){b.onclick=function(){var k=b.getAttribute('data-sg');S.sonido.g=S.sonido.g||{};S.sonido.g[k]=S.sonido.g[k]===false;mandaSon()}});
 $('soy').onclick=function(){S.sonido.p=Date.now();manda('sonido');avisa('Deben sonar en la YoloBox: cortina, golpe de palo y punto.')};
-var PRU=[['entra','Entra un gráfico'],['cortina','Cortina'],['palo','Golpe y vuelo'],['pique','Pique en el césped'],['arena','Búnker'],['agua','Agua'],['putt','Putt'],['hoyo','Bola al hoyo'],['punto','Punto del match'],['sale','Sale un gráfico']],prT=null;
+var PRU=[['entra','Entra un gráfico'],['cortina','Cortina'],['palo','Golpe y vuelo'],['pique','Pique en el césped'],['arena','Cae al búnker'],['bunker','Sale del búnker'],['agua','Agua'],['putt','Putt'],['hoyo','Bola al hoyo'],['punto','Punto del match'],['sale','Sale un gráfico']],prT=null;
 function paraPru(){clearTimeout(prT);prT=null;$('sop').textContent='Probar aquí'}
 $('sop').onclick=function(){if(!window.PBSON){avisa('No cargaron los sonidos. Revisa la señal y abre de nuevo El control.');return}if(prT){paraPru();return}PBSON.carga();PBSON.despierta();var i=0;prT=setTimeout(function va(){if(i>=PRU.length){paraPru();return}var p=PRU[i++];$('sop').textContent=p[1]+' ('+i+'/'+PRU.length+')';PBSON.toca(p[0],1,true);prT=setTimeout(va,p[0]==='palo'?2300:1500)},700)};
 
@@ -646,7 +646,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20270102012544',nvV='';
+var VER='20270102020209',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
