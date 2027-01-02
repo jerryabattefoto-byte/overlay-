@@ -15,7 +15,7 @@ function linea(g,d,j){var c=COL[j]||COL.A,o={fill:'none','stroke-linecap':'round
 /* en: la bola entro al hoyo; en vez de la bola queda el hoyo marcado con el color del jugador */
 function bola(g,p,j,en){var c=COL[j]||COL.A,o=el(g,'g',{transform:'translate('+p[0]+' '+p[1]+')'});if(en){el(o,'circle',{r:24,fill:'#141517','fill-opacity':.85,stroke:c[0],'stroke-width':8});el(o,'path',{d:'M-10 1l7 8 13-16',fill:'none',stroke:'#fff','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'});return o}el(o,'circle',{cx:4,cy:8,r:24,fill:'#000',opacity:.35});el(o,'circle',{r:25,fill:c[0],stroke:'#141517','stroke-width':j==='B'?5:0});el(o,'circle',{r:18,fill:'#fff',stroke:'#c4c8cc','stroke-width':2});return o}
 /* ancho: dibuja tambien los hoyos vecinos */
-function fuera(m,T){return!!m.basev&&(T||[]).some(function(t){return t.x<m.vb[0]+12||t.x>m.vb[0]+m.vb[2]-12||t.y<m.vb[1]+12||t.y>m.vb[1]+m.vb[3]-12||(m.hoyo===1&&t.x>175)||(m.hoyo===10&&t.x<-62&&t.y<-60&&t.y>-1300)})}
+function fuera(m,T){return!!m.basev&&(T||[]).some(function(t){return t.x<m.vb[0]+12||t.x>m.vb[0]+m.vb[2]-12||t.y<m.vb[1]+12||t.y>m.vb[1]+m.vb[3]-12||(m.vz||[]).some(function(r){return t.x>r[0]&&t.x<r[1]&&t.y>r[2]&&t.y<r[3]})})}
 function base(svg,m,e,ancho){ancho=ancho&&m.basev;svg.style.overflow=ancho?'hidden':'';svg.setAttribute('viewBox',(ancho?m.vbv:m.vb).join(' '));svg.innerHTML=ancho?m.basev:m.base;var t=tee(m,e.salida),f=punto(e.bandera)||m.bandera;
  el(svg,'circle',{cx:t[0],cy:t[1],r:14,fill:'#fff',stroke:'#141517','stroke-width':6});var g=el(svg,'g',{});
  var b=el(svg,'g',{transform:'translate('+f[0]+' '+f[1]+')'});el(b,'circle',{r:8,fill:'#141517'});el(b,'path',{d:'M0 0v-96',stroke:'#fff','stroke-width':7});el(b,'path',{d:'M3-96l60 21-60 23z',fill:'#D3151C'});

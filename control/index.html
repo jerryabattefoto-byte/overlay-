@@ -204,7 +204,7 @@ body.avisa main{padding-bottom:calc(168px + env(safe-area-inset-bottom))}body.av
 <button id="nv" class="na" hidden style="position:fixed;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:30;min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.6)">Hay una versión nueva. Toca para actualizar</button>
 <script src="../vivo.js?v=6"></script>
 <script src="../sonido.js?v=3"></script>
-<script src="../mapa.js?v=4"></script>
+<script src="../mapa.js?v=5"></script>
 <script src="../foto.js?v=1"></script>
 <script src="../pbscore.js?v=10"></script>
 <script>
@@ -691,7 +691,7 @@ function inicia(){pantalla(true);if(ya)return;ya=true;var K=Object.keys(RUTA);
   ponHoyo();llenaMatch();llenaNombre();pinta();ve('aire')})}
 function ponHoyo(){var x=S.hoyo;h.n=+x.hoyo||1;if(x.salida)$('sal').value=x.salida;pintaHoyo();if(x.par)$('par').value=x.par;if(x.yardas)$('yds').value=x.yardas;$('hnota').textContent=''}
 /* version: al abrir se actualiza sola; si ya esta en uso, solo avisa */
-var VER='20270102191329',nvV='';
+var VER='20270102192018',nvV='';
 function nueva(){return Promise.race([fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(x){return/^\d{14}$/.test(x.v)&&x.v>VER?x.v:''}).catch(function(){return''}),new Promise(function(ok){setTimeout(function(){ok('')},2500)})])}
 function salta(v){if(location.search==='?v='+v)return false;location.replace(location.pathname+'?v='+v+location.hash);return true}
 function revisa(){if(document.hidden)return;nueva().then(function(v){if(v&&location.search!=='?v='+v){nvV=v;$('nv').hidden=false}})}
